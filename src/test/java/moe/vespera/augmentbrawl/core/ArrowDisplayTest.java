@@ -9,6 +9,20 @@ import org.junit.jupiter.api.Test;
 import java.util.*;
 
 class ArrowDisplayTest extends Fixture {
+    private int fullDrawTrails;
+
+    @Override
+    public void fullDrawTrail(Fighter shooter, Vec from, Vec to) {
+        fullDrawTrails++;
+    }
+
+    @Test
+    void partialDrawHasNoFullDrawSparkles() {
+        assertTrue(g.flights.bow(a, .8));
+        advance(2);
+        assertEquals(0, fullDrawTrails);
+    }
+
     private record Frame(
             long key, Fighter owner, Model type, Vec pos, Vec velocity, boolean held) {}
 
@@ -28,6 +42,7 @@ class ArrowDisplayTest extends Fixture {
         assertEquals(a.eye(), frames.getFirst().pos());
         assertEquals(a.aim().times(2.8), frames.getFirst().velocity());
         advance(1);
+        assertEquals(1, fullDrawTrails);
         assertTrue(actors.isEmpty());
         assertEquals(88, b.hp(), 1e-8);
         assertEquals(1, events.size());

@@ -290,6 +290,11 @@ final class PaperArena implements Arena {
     }
 
     @Override
+    public void fullDrawTrail(Fighter shooter, Vec from, Vec to) {
+        effects.fullDrawTrail(shooter, from, to);
+    }
+
+    @Override
     public void arrowTrail(Fighter shooter, Vec from, Vec to, boolean returning) {
         effects.arrowTrail(shooter, from, to, returning);
     }

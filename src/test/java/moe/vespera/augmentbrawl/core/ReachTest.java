@@ -17,6 +17,18 @@ class ReachTest extends Fixture {
     }
 
     @Test
+    void weakSwordScalesContinuouslyWithoutAMinimumDamageFloor() {
+        assertFalse(g.combat.swing(a, b, 0));
+        for (double charge : new double[] {.12, .25, .5, .75, 1}) {
+            double before = b.hp();
+            assertTrue(g.combat.swing(a, b, charge));
+            assertEquals(12 * charge * charge, before - b.hp(), 1e-8);
+            assertFalse(g.combat.swing(a, b, 1));
+            advance(5);
+        }
+    }
+
+    @Test
     void chargeSpeedIsScaledAfterPositiveBonusesWithNoDamageOrRangeLoss() {
         assertEquals(1.6, a.swordSpeed(), 1e-9);
         give(a, G05);

@@ -1,4 +1,4 @@
-# 2.0.1 defaults
+# 2.0.2 defaults
 
 **English** · [한국어](ko/reference.md)
 
@@ -142,7 +142,7 @@ Use integers in `config.yml`. Grade probabilities must sum to 100.
 | `round-seconds` | Round length (seconds) | `90` | 10–600 |
 | `first-picks` | First-round picks | `2` | 1–10 |
 | `next-picks` | Picks per later round | `1` | 0–5 |
-| `pick-seconds` | Time per pick (seconds) | `15` | 3–120 |
+| `pick-seconds` | Time per pick (seconds) | `30` | 3–120 |
 | `cap` | Augment limit | `0` | 0 unlimited, 1–99 |
 | `silver` | Silver chance (%) | `35` | 0–100 |
 | `gold` | Gold chance (%) | `45` | 0–100 |

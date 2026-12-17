@@ -345,6 +345,13 @@ class EffectsTest {
         var sight = new ShotSight(eye, f.aim());
         Vec near = eye.add(0, 0, 2.5);
         Vec far = eye.add(0, 0, 6);
+        game.tick();
+        a.clearFrame();
+        b.clearFrame();
+        arena.fullDrawTrail(f, near, far);
+        assertFalse(a.points.isEmpty());
+        assertTrue(a.points.stream().noneMatch(p -> sight.covers(p.pos(), 0)));
+        assertTrue(b.points.size() > a.points.size());
         for (var model :
                 List.of(
                         Model.ARROW,
@@ -362,7 +369,7 @@ class EffectsTest {
             assertFalse(b.points.isEmpty(), model.name());
             assertTrue(a.points.size() < b.points.size(), model.name());
             assertTrue(a.points.stream().noneMatch(p -> sight.covers(p.pos(), 0)), model.name());
-            if (model == Model.BLADE) assertFalse(a.points.isEmpty());
+            if (model == Model.BLADE || model == Model.ARROW) assertFalse(a.points.isEmpty());
         }
         for (boolean returning : List.of(true, false)) {
             game.tick();
@@ -386,7 +393,8 @@ class EffectsTest {
             a.clearFrame();
             b.clearFrame();
             arena.trail(f, Model.ARROW, eye, near);
-            assertTrue(a.points.isEmpty());
+            assertTrue(a.points.stream().noneMatch(p -> sight.covers(p.pos(), 0)));
+            a.clearFrame();
             b.clearFrame();
             game.tick();
             arena.ring(hazard, near, 2);
@@ -907,7 +915,7 @@ class EffectsTest {
         attacker.pose(origin, new Vec(1, 0, 0), Vec.ZERO, true, false, false, 1.62);
         double before = victim.hp();
         assertTrue(game.battle().combat().swing(attacker, victim, .25));
-        assertEquals(before - 3, victim.hp(), .001);
+        assertEquals(before - .75, victim.hp(), .001);
         assertTrue(a.heard("entity.player.attack.weak"));
         assertTrue(b.heard("entity.player.hurt"));
         assertEquals(90, b.hurtYaw, .001);

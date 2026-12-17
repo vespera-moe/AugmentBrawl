@@ -8,7 +8,7 @@ public enum Option {
     ROUND_SECONDS("라운드 시간", 90, 10, 600, 5, "초"),
     FIRST_PICKS("첫 라운드 선택", 2, 1, 10, 1, "개"),
     NEXT_PICKS("다음 라운드 선택", 1, 0, 5, 1, "개"),
-    PICK_SECONDS("선택 시간", 15, 3, 120, 1, "초"),
+    PICK_SECONDS("선택 시간", 30, 3, 120, 1, "초"),
     CAP("증강 총 보유 상한", 0, 0, Augment.values().length, 1, "개"),
     SILVER("실버", 35, 0, 100, 5, "%"),
     GOLD("골드", 45, 0, 100, 5, "%"),

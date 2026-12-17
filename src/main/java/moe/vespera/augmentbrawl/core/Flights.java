@@ -36,7 +36,7 @@ public final class Flights {
         double travelled, part;
         int age, pause;
         boolean reflected;
-        boolean returning, longShot, ice, impacted, hitOnWayOut;
+        boolean fullDraw, returning, longShot, ice, impacted, hitOnWayOut;
 
         Flight(long key, Kind kind, Volley v, Path path, Vec pos, Vec velocity, double part) {
             this.id = key;
@@ -134,6 +134,7 @@ public final class Flights {
                             f.eye(),
                             direction.times(speed),
                             part);
+            shot.fullDraw = charged && side == 0 && !f.has(P31);
             shot.longShot = f.has(P11) && charged;
             add(shot);
         }
@@ -408,6 +409,8 @@ public final class Flights {
     }
 
     private void trace(Flight q, Vec start, Vec end) {
+        if (q.fullDraw && !q.returning && !q.reflected && q.travelled < 8)
+            g.arena.fullDrawTrail(q.volley.owner, start, end);
         if (q.volley.sleep && !q.volley.slept && !q.reflected && !q.returning && g.now % 2 == 0)
             g.arena.signal(q.volley.owner, G34, end);
         if (q.longShot && (!q.volley.rockets || q.returning))

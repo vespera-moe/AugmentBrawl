@@ -132,13 +132,14 @@ public final class Combat {
         if (from.ally(to)) return false;
         from.l.safe = 0;
         double distance = from.pos().distance(to.pos());
+        if (!Double.isFinite(charge) || (charge <= 0 && !from.has(P24))) return false;
         if (distance > from.reach() + .95 || !acceptDirect(from, to, true)) return false;
         charge = Math.clamp(charge, 0, 1);
         double damage =
                 from.sword()
                         * (from.has(P24)
                                 ? t.pct(P24, "ratio") * (1 + from.haste() / 2)
-                                : .2 + .8 * charge * charge);
+                                : charge * charge);
         boolean full = charge >= .999;
         SwordStrike strike =
                 charge <= .9

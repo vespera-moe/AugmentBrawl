@@ -43,6 +43,12 @@ class GameTest {
     }
 
     @Test
+    void picksDefaultToThirtySecondsAndRespectHostOverrides() {
+        assertEquals(600, rules.seconds(PICK_SECONDS));
+        assertEquals(300, rules.copy().set(PICK_SECONDS, 15).seconds(PICK_SECONDS));
+    }
+
+    @Test
     void sixteenPlayersCompleteSevenRoundsWithTimeoutAndReroll() {
         for (int teamCount : new int[] {2, 4, 16}) {
             game = new Game(new Rules(), tuning, seats(16, teamCount), arena, 53, false);

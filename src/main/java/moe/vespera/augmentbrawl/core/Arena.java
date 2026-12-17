@@ -150,6 +150,8 @@ public interface Arena {
     }
 
     // Carry the actual shooter through rendering. A summon has an owner but no player aiming it.
+    default void fullDrawTrail(Fighter shooter, Vec from, Vec to) {}
+
     default void arrowTrail(Fighter shooter, Vec from, Vec to, boolean returning) {}
 
     default void trail(Fighter shooter, Model model, Vec from, Vec to) {}

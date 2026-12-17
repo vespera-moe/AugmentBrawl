@@ -352,6 +352,20 @@ final class Effects {
             audience.local(from, "block.note_block.hat", .25f, 1.5f, 6);
     }
 
+    void fullDrawTrail(Fighter shooter, Vec from, Vec to) {
+        audience.near(
+                shooter,
+                to,
+                30,
+                v -> {
+                    if (v.simple()) return;
+                    double phase = game.now() * 2.4;
+                    corkscrew(v, from, to, phase, 2.4, .68, 6, SUN);
+                    corkscrew(v, from, to, phase + Math.PI, 2.4, .68, 6, LIGHT);
+                    v.particles(to, Particle.CRIT, 5, .12, .04, false);
+                });
+    }
+
     void arrowTrail(Fighter shooter, Vec from, Vec to, boolean returning) {
         audience.near(
                 shooter,
@@ -403,9 +417,9 @@ final class Effects {
                             v.dot(to, model == Model.RAIN_ROCKET ? EMBER : LIGHT, false);
                         }
                         case ARROW -> {
-                            line(v, from, to, LIGHT, 4, false);
-                            if (from.distanceSq(to) > 4)
-                                v.particles(to, Particle.CRIT, 3, .07, .025, false);
+                            line(v, from, to, LIGHT, 6, false);
+                            corkscrew(v, from, to, game.now() * 2.1, 2.1, .54, 5, LIGHT);
+                            v.particles(to, Particle.CRIT, 4, .1, .035, false);
                         }
                         case SNOW -> {
                             line(v, from, to, ICE, 4, false);
