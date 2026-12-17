@@ -187,6 +187,8 @@ class RangedTest extends Fixture {
         assertEquals(1, events.size());
         assertEquals(G32, events.getFirst().skill());
         assertTrue(events.getFirst().projectile());
+        assertEquals(0, moves);
+        assertTrue(a.l.immune.isEmpty());
         advance(24);
         assertFalse(g.flights.blade(b));
         advance(1);

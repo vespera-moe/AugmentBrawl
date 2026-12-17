@@ -28,6 +28,8 @@ Player input       → Inputs / Kit     → Battle
 
 The base package is [moe.vespera.augmentbrawl](../src/main/java/moe/vespera/augmentbrawl/). The [core](../src/main/java/moe/vespera/augmentbrawl/core/) package owns the rules. For Machine Gun, `Flights.holdBow` receives draw ticks. `Volley` shares per-target records across projectiles from one shot. `Combat` resolves defenses and HP loss. `PaperArena` requests effects with shooter identity and `EffectAudience` applies filters and budgets per viewer.
 
+`ArrowVisuals` tracks each viewer’s client-side arrows. `ArrowPackets` uses Paper 1.21.11 server classes to send the vanilla model, position, rotation and velocity. Only `Flights` and `ArrowRain` determine impacts. On a protocol error, the match keeps its trails and combat rules. When updating Paper, check outgoing arrows, the pause and turn on P11, vertical rain and cleanup on a real server.
+
 ## Invariants for contributors and coding agents
 
 | Area | Preserve | Test after changes |

@@ -336,6 +336,10 @@ final class Effects {
             }
             return;
         }
+        if (hit.skill() == G32 && lost > 0) {
+            audience.playerSound(target, from, victim, "entity.player.hurt", 1, 4);
+            return;
+        }
         if (victim != null && lost > 0) audience.local(victim, "entity.player.hurt", .51f, 1, 4);
         if (hit.skill() == G24) link(hit.skill(), hit.origin().up(1), target.up(1));
         if (from == null) return;

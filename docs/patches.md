@@ -6,6 +6,12 @@
 
 These notes compare 18 retained source snapshots and playtest results. Versions before 1.8.2 were development builds. The first public GitHub release was 1.8.2.
 
+## 2.0.1 · 2026-12-17 · 3D arrows and blade impacts
+
+- Arrows use the vanilla 3D model and point along their flight path, including piercing shots, fans, deflections, returns and Arrow Rain. Players see the same model with or without the icon pack. Fireworks keep their own appearance.
+- G32 Hextech Blade now plays a hurt sound at the target and shows the hit flash on practice targets as well as players. A fully absorbed hit keeps the shield cue. Damage, hitboxes, knockback and immunity timing are unchanged.
+- Updating from 2.0.0 only requires replacing the JAR. The resource pack and settings are unchanged. This release also includes the fix for replacing the read-only icon mount during deployment and rollback.
+
 ## 2.0.0 · 2026-12-17 · Breakable cover and combat techniques
 
 - The pool now has 99 augments. G33 Crimson Pursuit rewards three sword hits on one enemy. G34 Drowsy Quill makes a fully drawn arrow put its target to sleep. P33 Breakthrough protects a sprinting approach. P34 Shrink Engine changes body size, eye height and hitbox. P35 Follow-up Slash turns a forward air swing after a sprint hit into a dash. The five active augments still use the same two controls.

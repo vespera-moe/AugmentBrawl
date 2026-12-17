@@ -28,6 +28,8 @@
 
 기본 패키지는 [moe.vespera.augmentbrawl](../../src/main/java/moe/vespera/augmentbrawl/)이고 [core](../../src/main/java/moe/vespera/augmentbrawl/core/)는 경기 규칙을 담는다. 예를 들어 기관총은 활을 당긴 틱을 `Flights.holdBow`에 전달한다. `Volley`가 한 번의 발사에서 생긴 여러 탄의 대상별 기록을 공유한다. `Combat`이 방어와 실제 체력 감소를 결정한 뒤 `PaperArena`가 발사자 정보를 포함한 연출 요청을 보낸다. `EffectAudience`는 받을 사람마다 필터와 전송량을 적용한다.
 
+`ArrowVisuals`는 플레이어별로 보낸 화살을 추적한다. `ArrowPackets`는 Paper 1.21.11의 서버 클래스로 기본 화살의 위치, 회전, 속도를 전송한다. 충돌 판정은 `Flights`와 `ArrowRain`이 담당한다. 표시 중 오류가 생겨도 기존 궤적과 전투 판정을 유지한다. Paper 버전을 바꿀 때는 실제 서버에서 발사 방향, P11의 대기와 방향 전환, 수직 화살비, 종료 시 화살 제거를 확인한다.
+
 ## 유지해야 할 규칙
 
 | 영역 | 구현의 이유 | 변경 후 꼭 확인할 것 |

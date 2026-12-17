@@ -233,16 +233,20 @@ final class PaperArena implements Arena {
             boolean crit) {
         bars.damage(victim, lost, game.now());
         Player target = player(victim);
-        if (target != null && lost > 0) {
-            Vec incoming = h.origin().minus(victim.pos()).horizontal();
+        boolean blade = h.skill() == Augment.G32;
+        LivingEntity body =
+                blade && victim.id().equals(dummy) ? visual.trainingTarget(victim) : target;
+        if (body != null && lost > 0) {
+            Vec origin = blade && h.firedFrom() != null ? h.firedFrom() : h.origin();
+            Vec incoming = origin.minus(victim.pos()).horizontal();
             float yaw = 0;
-            if (h.swordStrike() != null && incoming.length() > .001) {
+            if ((h.swordStrike() != null || blade) && incoming.length() > .001) {
                 double relative =
                         Math.toDegrees(Math.atan2(-incoming.x(), incoming.z()))
-                                - target.getLocation().getYaw();
+                                - body.getLocation().getYaw();
                 yaw = (float) ((relative % 360 + 360) % 360);
             }
-            target.playHurtAnimation(yaw);
+            body.playHurtAnimation(yaw);
         }
         Player from = source == null ? null : player(source);
         effects.hit(from, target, h, victim.pos(), lost, crit);
@@ -268,6 +272,11 @@ final class PaperArena implements Arena {
                             lost,
                             "crit",
                             crit));
+    }
+
+    @Override
+    public void arrow(long key, Fighter shooter, Model type, Vec p, Vec velocity, boolean held) {
+        visual.arrow(key, player(shooter), p, velocity, held);
     }
 
     @Override

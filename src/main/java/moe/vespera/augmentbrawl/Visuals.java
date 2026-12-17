@@ -17,6 +17,7 @@ import java.util.*;
 final class Visuals {
     private final Plugin plugin;
     private final World world;
+    private ArrowVisuals arrows;
     private final Map<Long, Entity> entities = new HashMap<>();
     private final Map<UUID, UUID> proxies = new HashMap<>();
     private final Map<UUID, Mannequin> training = new HashMap<>();
@@ -30,6 +31,11 @@ final class Visuals {
     Visuals(Plugin plugin, World world) {
         this.plugin = plugin;
         this.world = world;
+    }
+
+    void arrow(long key, Player owner, Vec pos, Vec velocity, boolean held) {
+        if (arrows == null) arrows = new ArrowVisuals(world, plugin.getLogger(), null);
+        arrows.show(key, owner, pos, velocity, held);
     }
 
     Location loc(Vec p) {
@@ -77,6 +83,10 @@ final class Visuals {
         }
     }
 
+    Mannequin trainingTarget(Fighter f) {
+        return training.get(f.id());
+    }
+
     void mark(Game game, Fighter source, Fighter f, int ticks) {
         var key = new Tag(source.team(), f.id());
         var old = outlines.get(key);
@@ -122,6 +132,10 @@ final class Visuals {
     }
 
     boolean move(long key, Model type, Vec pos, Vec dir) {
+        if (type == Model.ARROW || type == Model.RAIN_ARROW) {
+            arrow(key, null, pos, dir, false);
+            return false;
+        }
         Location l = loc(pos);
         if (dir.length() > .001) l.setDirection(Kit.vector(dir));
         Entity obj = entities.get(key);
@@ -163,8 +177,6 @@ final class Visuals {
                                         e.setItemStack(
                                                 ItemStack.of(
                                                         switch (type) {
-                                                            case ARROW, RAIN_ARROW ->
-                                                                    Material.ARROW;
                                                             case ROCKET, RAIN_ROCKET ->
                                                                     Material.FIREWORK_ROCKET;
                                                             case SNOW -> Material.SNOWBALL;
@@ -176,14 +188,9 @@ final class Visuals {
                                         e.setBrightness(new Display.Brightness(15, 15));
                                         var transform = new Matrix4f();
                                         switch (type) {
-                                            case RAIN_ARROW ->
-                                                    transform
-                                                            .rotateZ((float) Math.PI / 4)
-                                                            .scale(1.32f);
                                             case RAIN_ROCKET ->
                                                     transform.rotateZ((float) Math.PI).scale(1.15f);
                                             case ROCKET -> transform.scale(1.28f);
-                                            case ARROW -> transform.scale(1.15f);
                                             case SHARD -> transform.scale(.64f);
                                             default -> transform.scale(.86f);
                                         }
@@ -195,11 +202,13 @@ final class Visuals {
     }
 
     void hide(long id) {
+        if (arrows != null) arrows.hide(id);
         var e = entities.remove(id);
         if (e != null) e.remove();
     }
 
     void clear() {
+        if (arrows != null) arrows.clear();
         entities.values().forEach(Entity::remove);
         entities.clear();
         training.values().forEach(Entity::remove);

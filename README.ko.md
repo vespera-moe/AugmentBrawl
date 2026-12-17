@@ -12,7 +12,7 @@
 
 ## 바로 시작하기
 
-1. [소스에서 빌드](#소스에서-빌드하기)한 `AugmentBrawl-2.0.0.jar` 또는 [정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)의 JAR을 준비합니다. Paper를 끄고 기존 버전을 백업한 뒤 `plugins/`에 한 버전만 남깁니다.
+1. [소스에서 빌드](#소스에서-빌드하기)한 `AugmentBrawl-2.0.1.jar` 또는 [정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)의 JAR을 준비합니다. Paper를 끄고 기존 버전을 백업한 뒤 `plugins/`에 한 버전만 남깁니다.
 2. Java 21로 서버를 시작하고 로그의 `증강 난투전 준비 완료`를 확인합니다. 데이터베이스나 별도 클라이언트 모드가 필요하지 않습니다. [선택 리소스팩](docs/ko/play.md#리소스팩)을 설정하면 전용 아이콘과 쿨타임 줄을 볼 수 있습니다.
 3. 혼자라면 관리자가 `/ab practice`를 입력하고 카드를 하나 고릅니다. 전투가 시작된 뒤 `/ab give P11`로 되감는 활시위를 받아 활을 끝까지 당겨 보세요. 여럿이라면 모두 `/ab join`을 입력하고 호스트가 `/ab start`를 실행합니다.
 

@@ -1,4 +1,4 @@
-# 2.0.0 defaults
+# 2.0.1 defaults
 
 **English** · [한국어](ko/reference.md)
 

@@ -144,6 +144,11 @@ public interface Arena {
 
     default void model(long key, Model type, Vec pos, Vec direction) {}
 
+    // Arrow clients need actual blocks per tick, including the heading during a return pause.
+    default void arrow(long key, Fighter shooter, Model type, Vec pos, Vec velocity, boolean held) {
+        model(key, type, pos, velocity.unit());
+    }
+
     // Carry the actual shooter through rendering. A summon has an owner but no player aiming it.
     default void arrowTrail(Fighter shooter, Vec from, Vec to, boolean returning) {}
 

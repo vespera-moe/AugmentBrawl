@@ -107,18 +107,16 @@ final class ArrowRain {
             if (left == Math.min(fall, 4)) g.arena.signal(owner, G31, center);
             if (left > 0) {
                 Vec down = new Vec(0, -1, 0);
+                Vec velocity = down.times(HEIGHT / fall);
                 for (int i = 0; i < points.length; i++) {
                     Vec at = points[i].up(HEIGHT * left / fall);
-                    g.arena.model(
-                            keys[i],
-                            rockets ? Arena.Model.RAIN_ROCKET : Arena.Model.RAIN_ARROW,
-                            at,
-                            down);
+                    if (rockets) g.arena.model(keys[i], Arena.Model.RAIN_ROCKET, at, down);
+                    else g.arena.arrow(keys[i], owner, Arena.Model.RAIN_ARROW, at, velocity, false);
                     g.arena.trail(
                             owner,
                             rockets ? Arena.Model.RAIN_ROCKET : Arena.Model.RAIN_ARROW,
                             at,
-                            at.up(-HEIGHT / fall));
+                            at.add(velocity));
                 }
                 return false;
             }

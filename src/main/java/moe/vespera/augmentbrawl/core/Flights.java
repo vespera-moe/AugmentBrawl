@@ -59,6 +59,22 @@ public final class Flights {
 
     private void add(Flight f) {
         (ticking ? next : live).add(f);
+        if (model(f) == Arena.Model.ARROW) drawArrow(f);
+    }
+
+    private Vec returnVelocity(Flight q) {
+        Vec back = q.volley.owner.eye().minus(q.p);
+        return back.unit().times(Math.min(2.4, back.length()));
+    }
+
+    private void drawArrow(Flight q) {
+        g.arena.arrow(
+                q.id,
+                q.volley.owner,
+                Arena.Model.ARROW,
+                q.p,
+                q.returning ? returnVelocity(q) : q.velocity,
+                q.pause > 0);
     }
 
     public int size() {
@@ -191,6 +207,7 @@ public final class Flights {
     void clear() {
         rain.clear();
         for (Flight f : live) g.arena.hide(f.id);
+        for (Flight f : next) g.arena.hide(f.id);
         live.clear();
         next.clear();
     }
@@ -200,13 +217,13 @@ public final class Flights {
         Fighter f = q.volley.owner;
         if (q.pause > 0) {
             q.pause--;
-            g.arena.model(q.id, model(q), q.p, q.velocity.unit().rotate((g.now % 8) * .8));
+            if (model(q) == Arena.Model.ARROW) drawArrow(q);
+            else g.arena.model(q.id, model(q), q.p, q.velocity.unit().rotate((g.now % 8) * .8));
             return true;
         }
         if (q.returning) {
-            Vec back = f.eye().minus(q.p);
-            if (back.length() < .1) return caught(q);
-            q.velocity = back.unit().times(Math.min(2.4, back.length()));
+            if (f.eye().distance(q.p) < .1) return caught(q);
+            q.velocity = returnVelocity(q);
         }
         double maxRange =
                 switch (q.kind) {
@@ -311,7 +328,8 @@ public final class Flights {
         if (q.returning && f.eye().distance(q.p) < .2) return caught(q);
         if (!q.returning && q.kind != Kind.BLADE)
             q.velocity = q.velocity.times(.99).up(q.kind == Kind.ARROW ? -.05 : -.03);
-        if (q.kind != Kind.BLADE) g.arena.model(q.id, model(q), q.p, q.velocity.unit());
+        if (model(q) == Arena.Model.ARROW) drawArrow(q);
+        else if (q.kind != Kind.BLADE) g.arena.model(q.id, model(q), q.p, q.velocity.unit());
         return true;
     }
 
@@ -405,6 +423,11 @@ public final class Flights {
         q.travelled = 0;
         if (q.hitOnWayOut) q.pause = t.ticks(P11, "delay");
         q.touched.clear();
+        if (model(q) == Arena.Model.ARROW) {
+            // A client may already have embedded the outbound arrow in a wall.
+            g.arena.hide(q.id);
+            drawArrow(q);
+        }
         if (!q.volley.turnPlayed) {
             q.volley.turnPlayed = true;
             g.arena.shotCue(q.volley.owner, Arena.Cue.ARROW_TURN, at);

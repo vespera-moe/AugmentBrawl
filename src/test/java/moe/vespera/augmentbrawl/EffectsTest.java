@@ -32,6 +32,7 @@ class EffectsTest {
         final List<Particle.Trail> streaks = new ArrayList<>();
         final List<Material> fragments = new ArrayList<>();
         int particleCount;
+        int hurtCalls;
         float hurtYaw;
 
         Listener(ServerMock server, String name) {
@@ -86,6 +87,7 @@ class EffectsTest {
 
         @Override
         public void playHurtAnimation(float yaw) {
+            hurtCalls++;
             hurtYaw = yaw;
         }
 
@@ -804,6 +806,64 @@ class EffectsTest {
                 a.points.stream()
                         .anyMatch(pt -> pt.particle == Particle.ELECTRIC_SPARK && pt.pos.x() == 2));
         assertTrue(world.bolts.isEmpty());
+    }
+
+    @Test
+    void bladeImpactPlaysOneSpatialHurtSoundAndOneDirectionalFlashOnHealthLoss() {
+        var nearby = join("Charlie");
+        var outside = join("Outside");
+        bind(List.of(a, b, nearby));
+        var owner = game.player(a.getUniqueId());
+        var enemy = game.player(b.getUniqueId());
+        Vec origin = new Vec(-12, 1.37, 0);
+        a.teleport(new Location(world, -12, Terrain.BASE, 0));
+        b.teleport(new Location(world, 0, Terrain.BASE, 0, 0, 0));
+        enemy.pose(Vec.ZERO, new Vec(0, 0, 1), Vec.ZERO, true, false, false, 1.62);
+        Feedback.volume(nearby, 25);
+        var hit =
+                new Combat.Hit(
+                        Combat.Type.PROJECTILE,
+                        G32,
+                        Path.root(1),
+                        new Vec(-.8, 1.37, 0),
+                        null,
+                        null,
+                        origin);
+        for (Listener listener : List.of(a, b, nearby, outside)) listener.clearFrame();
+        arena.hit(owner, enemy, hit, 0, 7.2, false);
+        assertEquals(1, b.hurtCalls);
+        assertEquals(90, b.hurtYaw, .001);
+        assertEquals(0, a.hurtCalls);
+        for (Listener listener : List.of(a, b, nearby)) {
+            assertEquals(1, listener.notes.size(), listener.notes.toString());
+            Note note = listener.notes.getFirst();
+            assertEquals("entity.player.hurt", note.sound());
+            assertEquals(SoundCategory.PLAYERS, note.category());
+            assertEquals(Vec.ZERO, note.pos());
+        }
+        assertEquals(a.notes.getFirst().gain() / 4, nearby.notes.getFirst().gain(), .001);
+        assertTrue(outside.notes.isEmpty());
+    }
+
+    @Test
+    void blockedAndMutedBladesDoNotFalselyAnnounceHealthLoss() {
+        var owner = game.player(a.getUniqueId());
+        var enemy = game.player(b.getUniqueId());
+        var hit = new Combat.Hit(Combat.Type.PROJECTILE, G32, Path.root(1), Vec.ZERO, null);
+        arena.hit(owner, enemy, hit, 7.2, 0, false);
+        assertTrue(a.heard("item.shield.block"));
+        assertFalse(a.heard("entity.player.hurt"));
+        assertFalse(b.heard("entity.player.hurt"));
+        assertEquals(0, b.hurtCalls);
+        Feedback.volume(a, 0);
+        Feedback.volume(b, 0);
+        a.clearFrame();
+        b.clearFrame();
+        game.tick();
+        arena.hit(owner, enemy, hit, 4, 3.2, false);
+        assertEquals(1, b.hurtCalls);
+        assertTrue(a.notes.isEmpty());
+        assertTrue(b.notes.isEmpty());
     }
 
     @Test

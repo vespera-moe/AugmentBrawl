@@ -51,6 +51,8 @@ Ten hearts and a number show HP. Blue diamonds indicate shields. Visible opponen
 
 With the pack, cooldown icons above the hearts show seconds remaining and brighten in place when ready. More than ten icons rotate pages every three seconds. See `/ab list` for target-specific limits and effects waiting for another round.
 
+Arrows point along their flight path even without the resource pack. In practice, use `/ab give G32` and swing your sword at the target. If the blade wave takes HP, the target flashes red and players nearby hear a hurt sound. The wave does not knock the target back.
+
 Your own shot particles thin out near the crosshair automatically. `/ab fx` adjusts general effect density. `/ab sound 35` sets volume to 35%, `/ab sound 0` mutes effects and `/ab sound 100` restores them.
 
 ## Upgrading from 1.x
@@ -59,7 +61,7 @@ Back up the plugin folder before switching versions. The first successful catalo
 
 ## Resource pack
 
-Host `AugmentBrawl-Icons-2.0.0.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
+Host `AugmentBrawl-Icons-2.0.1.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
 
 ```properties
 resource-pack=https://example.org/augmentbrawl/icons.zip
