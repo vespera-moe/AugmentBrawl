@@ -1,4 +1,4 @@
-# 2.0.3 defaults
+# 2.0.4 defaults
 
 **English** · [한국어](ko/reference.md)
 
@@ -106,7 +106,7 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 | `P08` | Meteor Landing | Action | Land after dropping at least 2 blocks to deal 3 damage per block fallen to enemies within 4 blocks, capped at 30. Cooldown 6s. | `fall=2` `radius=4` `damage=3` `cap=30` `cd=6` |
 | `P09` | Afterimage Sprint | Action | Sprint 8 blocks on the ground and land a sword hit within 3s. After 0.4s, an afterimage sweeps up to 5 blocks from impact in the original attack direction. It stops at a wall or deals 65% of the hit to the first enemy in its path. Cooldown 5s. | `sprint=8` `window=3` `delay=0.4` `ratio=65` `range=5` `cd=5` |
 | `P10` | Alley King | Action | Knock an enemy into a wall with a sword within 0.45s of the hit to deal 8 extra damage and root them for 0.5s. Ice walls count. Steps and the border do not. Cooldown 6s per target. | `window=0.45` `damage=8` `time=0.5` `cd=6` |
-| `P11` | Rewinding Bowstring | Action | Fully drawn arrows return on hit or at 20 blocks. After hitting an enemy and finishing any piercing, they pause for 0.2s before returning. An enemy can take 55% damage on the way back. | `range=20` `ratio=55` `delay=0.2` |
+| `P11` | Rewinding Bowstring | Action | Fully drawn arrows return on hit or at 20 blocks. After hitting an enemy and finishing any piercing, they pause for 0.2s before returning. An enemy can take 55% damage on the way back. A spent rocket returns as a shard and cannot explode again. | `range=20` `ratio=55` `delay=0.2` |
 | `P12` | Hidden Spring | Action | Crouch in place for 1s to preview a spring. Stand up there to place it for 4s. Moving while crouched cancels the preview. You and allies within 4 blocks heal 6 HP per second. Cooldown 14s begins on placement. | `charge=1` `time=4` `radius=4` `heal=6` `cd=14` |
 | `P13` | Snow Trail | Action | Ground beneath snowballs turns to slippery ice for 4s before reverting. You and allies move 35% faster on it and enemies slow by 25%. Cooldown 7s. | `time=4` `speed=35` `slow=25` `cd=7` |
 | `P14` | Phoenix | Passive | Once per round and once separately in overtime, prevent lethal damage, restore 40% max HP and gain invulnerability for 1s. No death, kill, assist, score or corresponding rewards occur. | `hp=40` `time=1` |

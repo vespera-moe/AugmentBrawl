@@ -215,13 +215,25 @@ public final class Flights {
 
     private boolean advance(Flight q) {
         if (++q.age > 120 || q.p.y() < -10 || !q.p.inside(60)) return false;
-        Fighter f = q.volley.owner;
+        Arena.Model incoming = model(q);
         if (q.pause > 0) {
             q.pause--;
-            if (model(q) == Arena.Model.ARROW) drawArrow(q);
-            else g.arena.model(q.id, model(q), q.p, q.velocity.unit().rotate((g.now % 8) * .8));
+            if (incoming == Arena.Model.ARROW) drawArrow(q);
+            else g.arena.model(q.id, incoming, q.p, q.velocity.unit().rotate((g.now % 8) * .8));
             return true;
         }
+        if (!move(q, incoming)) return false;
+        // Paper reuses a display by ID. Retire the rocket before showing its fragment,
+        // including the frame where the shot stops to turn around.
+        Arena.Model current = model(q);
+        if (current != incoming) g.arena.hide(q.id);
+        if (current == Arena.Model.ARROW) drawArrow(q);
+        else if (q.kind != Kind.BLADE) g.arena.model(q.id, current, q.p, q.velocity.unit());
+        return true;
+    }
+
+    private boolean move(Flight q, Arena.Model incoming) {
+        Fighter f = q.volley.owner;
         if (q.returning) {
             if (f.eye().distance(q.p) < .1) return caught(q);
             q.velocity = returnVelocity(q);
@@ -244,7 +256,7 @@ public final class Flights {
                 Vec at = impact.pos;
                 if (q.kind == Kind.ARROW) {
                     if (q.reflected) {
-                        trace(q, start, at);
+                        trace(q, incoming, start, at);
                         g.combat.straight(
                                 f, enemy, G26, q.volley.base, q.path, start, q.volley.origin);
                         return false;
@@ -270,11 +282,11 @@ public final class Flights {
                         continue;
                     }
                     if (!q.returning) {
-                        trace(q, start, at);
+                        trace(q, incoming, start, at);
                         return turn(q, at);
                     }
                 } else {
-                    trace(q, start, at);
+                    trace(q, incoming, start, at);
                     if (q.ice) trail(q, start, at);
                     if (q.kind == Kind.BALL) divide(q, at, enemy);
                     else if (q.kind == Kind.BLADE)
@@ -285,7 +297,7 @@ public final class Flights {
                 }
             }
         }
-        trace(q, start, end);
+        trace(q, incoming, start, end);
         q.travelled += start.distance(end);
         // The obstruction sample may already be inside a wall.
         if (q.ice) {
@@ -329,8 +341,6 @@ public final class Flights {
         if (q.returning && f.eye().distance(q.p) < .2) return caught(q);
         if (!q.returning && q.kind != Kind.BLADE)
             q.velocity = q.velocity.times(.99).up(q.kind == Kind.ARROW ? -.05 : -.03);
-        if (model(q) == Arena.Model.ARROW) drawArrow(q);
-        else if (q.kind != Kind.BLADE) g.arena.model(q.id, model(q), q.p, q.velocity.unit());
         return true;
     }
 
@@ -363,7 +373,10 @@ public final class Flights {
 
     private Arena.Model model(Flight q) {
         return switch (q.kind) {
-            case ARROW -> !q.reflected && q.volley.rockets ? Arena.Model.ROCKET : Arena.Model.ARROW;
+            case ARROW -> {
+                if (q.reflected || !q.volley.rockets) yield Arena.Model.ARROW;
+                yield q.impacted ? Arena.Model.SHARD : Arena.Model.ROCKET;
+            }
             case BLADE -> Arena.Model.BLADE;
             case BALL -> Arena.Model.SNOW;
             case CHIP -> Arena.Model.SHARD;
@@ -408,14 +421,14 @@ public final class Flights {
         return damage - stopped;
     }
 
-    private void trace(Flight q, Vec start, Vec end) {
+    private void trace(Flight q, Arena.Model incoming, Vec start, Vec end) {
         if (q.fullDraw && !q.returning && !q.reflected && q.travelled < 8)
             g.arena.fullDrawTrail(q.volley.owner, start, end);
         if (q.volley.sleep && !q.volley.slept && !q.reflected && !q.returning && g.now % 2 == 0)
             g.arena.signal(q.volley.owner, G34, end);
         if (q.longShot && (!q.volley.rockets || q.returning))
             g.arena.arrowTrail(q.volley.owner, start, end, q.returning);
-        else g.arena.trail(q.volley.shooter(), model(q), start, end);
+        else g.arena.trail(q.volley.shooter(), incoming, start, end);
     }
 
     private boolean turn(Flight q, Vec at) {
@@ -426,11 +439,8 @@ public final class Flights {
         q.travelled = 0;
         if (q.hitOnWayOut) q.pause = t.ticks(P11, "delay");
         q.touched.clear();
-        if (model(q) == Arena.Model.ARROW) {
-            // A client may already have embedded the outbound arrow in a wall.
-            g.arena.hide(q.id);
-            drawArrow(q);
-        }
+        // A client may already have embedded the outbound arrow in a wall.
+        if (model(q) == Arena.Model.ARROW) g.arena.hide(q.id);
         if (!q.volley.turnPlayed) {
             q.volley.turnPlayed = true;
             g.arena.shotCue(q.volley.owner, Arena.Cue.ARROW_TURN, at);

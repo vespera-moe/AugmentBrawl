@@ -21,6 +21,8 @@ class RangedTest extends Fixture {
 
     @Override
     public void model(long key, Model model, Vec at, Vec heading) {
+        // Paper teleports an existing display without replacing its item.
+        if (actors.containsKey(key)) assertEquals(actors.get(key), model, "stale display");
         super.model(key, model, at, heading);
         if (model == Model.RAIN_ROCKET || model == Model.RAIN_ARROW) {
             assertEquals(new Vec(0, -1, 0), heading);
@@ -89,6 +91,91 @@ class RangedTest extends Fixture {
         advance(3);
         assertEquals(List.of(P31, P31, P11), events.stream().map(Combat.Hit::skill).toList());
         assertEquals(100 - 12 * .45 * 2.55, b.hp(), 1e-6);
+    }
+
+    @Test
+    void spentRocketBecomesAShardAtImpactAndStaysOneWhileReturning() {
+        give(a, P11, P32);
+        pose(b, 0, 0, 7);
+        pose(c, 0, 0, 1);
+        assertTrue(g.flights.bow(a, 1));
+        advance(2);
+        assertEquals(List.of(Model.ROCKET), List.copyOf(actors.values()));
+        advance(1);
+        assertEquals(1, impacts.size());
+        assertEquals(100 - 12 * 1.15, b.hp(), 1e-6);
+        assertEquals(List.of(Model.SHARD), List.copyOf(actors.values()));
+        advance(t.ticks(P11, "delay") + 1);
+        assertEquals(List.of(Model.SHARD), List.copyOf(actors.values()));
+        assertEquals(100 - 12 * (1.15 + .8 * .55), b.hp(), 1e-6);
+        advance(6);
+        assertEquals(1, impacts.size());
+        assertEquals(100, a.hp());
+        assertEquals(100, c.hp());
+        assertTrue(actors.isEmpty());
+    }
+
+    @Test
+    void aMissKeepsTheLiveRocketUntilItsFirstContactOnTheWayBack() {
+        give(a, P11, P32);
+        pose(b, 8, 0, 7);
+        assertTrue(g.flights.bow(a, 1));
+        advance(9);
+        assertEquals(List.of(Model.ROCKET), List.copyOf(actors.values()));
+        assertTrue(impacts.isEmpty());
+        pose(b, 0, 0, 9);
+        advance(4);
+        assertEquals(1, impacts.size());
+        assertEquals(List.of(Model.SHARD), List.copyOf(actors.values()));
+        assertEquals(100 - 12 * .55 * 1.15, b.hp(), 1e-6);
+        advance(10);
+        assertEquals(1, impacts.size());
+        assertEquals(100, a.hp());
+        assertTrue(actors.isEmpty());
+    }
+
+    @Test
+    void aWallImpactSpendsTheRocketBeforeItsFirstReturnStep() {
+        give(a, P11, P32);
+        pose(a, Vec.ZERO, new Vec(1, 0, 0), Vec.ZERO, true, false, false);
+        wallX = 7;
+        assertTrue(g.flights.bow(a, 1));
+        advance(3);
+        assertEquals(1, impacts.size());
+        assertEquals(List.of(Model.SHARD), List.copyOf(actors.values()));
+        advance(10);
+        assertEquals(1, impacts.size());
+        assertTrue(actors.isEmpty());
+    }
+
+    @Test
+    void onlyTheSpentRocketInAFanChangesModel() {
+        give(a, P11, P25, P32);
+        pose(b, 0, 0, 7);
+        assertTrue(g.flights.bow(a, 1));
+        advance(3);
+        assertEquals(1, impacts.size());
+        assertEquals(1, Collections.frequency(actors.values(), Model.SHARD));
+        assertEquals(2, Collections.frequency(actors.values(), Model.ROCKET));
+        g.close();
+        assertTrue(actors.isEmpty());
+    }
+
+    @Test
+    void piercingRocketStaysSpentBeyondTheFirstTargetAndThroughTheTurn() {
+        give(a, G27, P11, P32);
+        pose(b, 0, 0, 6);
+        assertTrue(g.flights.bow(a, 1));
+        advance(1);
+        assertEquals(List.of(Model.ROCKET), List.copyOf(actors.values()));
+        for (int i = 0; i < 13; i++) {
+            advance(1);
+            assertEquals(List.of(Model.SHARD), List.copyOf(actors.values()));
+        }
+        advance(10);
+        assertEquals(1, impacts.size());
+        assertEquals(100 - 12 * (1.15 + .8 * .55), b.hp(), 1e-6);
+        assertTrue(actors.isEmpty());
     }
 
     @Test
@@ -164,7 +251,10 @@ class RangedTest extends Fixture {
         assertTrue(swing(a, b));
         double afterSword = b.hp();
         g.flights.bow(a, 1);
-        advance(20);
+        advance(1);
+        assertEquals(List.of(Model.SHARD), List.copyOf(actors.values()));
+        advance(19);
+        assertTrue(actors.isEmpty());
         assertEquals(1, impacts.size());
         assertEquals(0, warnings);
         assertEquals(0, showerExplosions);

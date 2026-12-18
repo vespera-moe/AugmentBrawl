@@ -2,9 +2,25 @@
 
 **English** · [한국어](ko/patches.md) · [Play guide](play.md) · [All augments](reference.md) · [Balance and settings](balance.md)
 
-[2.0.3](#v2-0-3) · [2.0.2](#v2-0-2) · [2.0.1](#v2-0-1) · [2.0.0](#v2-0-0) · [1.8.3](#v1-8-3) · [1.8.2](#v1-8-2)
+[2.0.4](#v2-0-4) · [2.0.3](#v2-0-3) · [2.0.2](#v2-0-2) · [2.0.1](#v2-0-1) · [2.0.0](#v2-0-0) · [1.8.3](#v1-8-3) · [1.8.2](#v1-8-2)
 
 Each entry uses the defaults for that release. Public releases start at 1.8.2. These releases run on Paper 1.21.11 and Java 21.
+
+<a name="v2-0-4"></a>
+
+## 2.0.4 · Follow the shard after a rocket bursts
+
+2026-12-18 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/2.0.4)
+
+**A rocket that has already exploded now comes back as a small shard.** Watch the purple trail to line up the return hit.
+
+- With **Rewinding Bowstring (P11)** and **Fireworks Expert (P32)**, a fully drawn shot that hits a player or a wall bursts once. The fragment can still hit enemies on the way back.
+- If the rocket reaches 20 blocks without hitting anything, it turns around intact. It can still explode on its first collision, even on the way back.
+- The return still deals 55% of the original direct hit. Your own rocket and its blast leave you and your teammates unharmed.
+
+**Upgrading from 2.0.3**
+
+Stop Paper, back up the plugin folder, replace the JAR and restart. Keep your current settings and icon pack. The pack is identical to 2.0.3.
 
 <a name="v2-0-3"></a>
 

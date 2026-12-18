@@ -33,6 +33,7 @@ Run each command separately after combat starts. Skip cards already owned. Use `
 | --- | --- | --- |
 | Giant’s Heart | `/ab give P01` | Land a fully charged hit on the ground. With no other modifiers, 157 max HP adds 7.85 to the sword’s 12 damage. Wait 2.5 seconds for the next heavy hit. |
 | Return | `/ab give P11` | A fully drawn arrow returns after 20 blocks in open space. After the last hit it pauses for 0.2 seconds. Sidestep to steer it back. |
+| Returning rockets | `/ab give P11`, `/ab give P32` | Fully draw the bow and hit a target. A small shard returns after the burst. Shoot into open space to see the intact rocket turn back at 20 blocks. |
 | Breach | `/ab give S02`, `/ab give P32` | Strike a cracked stone brick with a fully charged sword or hit it with a rocket. Each breaks one block. The next shot can pass through. |
 | Pursuit | `/ab give G33`, `/ab give P35` | Land three sword hits in four seconds. Sprint at the bleeding target. After a sprint hit, move forward and swing into open air to dash. |
 | Sleep | `/ab give G34` | A fully drawn shot puts the target to sleep after 0.7 seconds. Damage wakes it. |
@@ -56,13 +57,17 @@ Arrows point along their flight path even without the resource pack. In practice
 
 Your own shot particles thin out near the crosshair automatically. `/ab fx` adjusts general effect density. `/ab sound 35` sets volume to 35%, `/ab sound 0` mutes effects and `/ab sound 100` restores them.
 
-## Upgrading to 2.0.3
+## Upgrading to 2.0.4
+
+From 2.0.3, stop Paper, back up the plugin folder and replace the JAR. Restart with the same settings and icon pack.
+
+### Upgrading from 2.0.2 or earlier
 
 Stop Paper, back up the plugin folder and replace the JAR. When the plugin upgrades the old tank settings, it saves the original `augments.yml` as `augments-before-tank.yml`. Review the [changed settings](patches.md#upgrade-2-0-3) and update the optional pack and its hash together. Upgrading from 1.x creates a separate arena world and leaves the old one on disk. If you roll back, restore the matching catalog, JAR and pack together.
 
 ## Resource pack
 
-Host `AugmentBrawl-Icons-2.0.3.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
+Host `AugmentBrawl-Icons-2.0.4.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
 
 ```properties
 resource-pack=https://example.org/augmentbrawl/icons.zip

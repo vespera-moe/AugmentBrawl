@@ -329,7 +329,7 @@ public enum Augment {
             Kind.ACTION,
             "range=20 ratio=55 delay=0.2",
             "완충 화살은 적중하거나 {range}블록을 가면 돌아온다. 적중 시 관통을 마친 뒤 {delay}초 멈춘다. 귀환 중 같은 적을 한 번 더 맞혀 원래"
-                    + " 피해의 {ratio}%를 준다."),
+                    + " 피해의 {ratio}%를 준다. 이미 터진 폭죽은 파편으로 돌아오며 다시 폭발하지 않는다."),
     P12(
             "숨은 샘",
             Kind.ACTION,

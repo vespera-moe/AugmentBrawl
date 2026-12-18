@@ -12,7 +12,7 @@ Everyone starts with the same iron sword and bow. Draft augments between rounds 
 
 ## Start a game
 
-1. Build `AugmentBrawl-2.0.3.jar` [from source](#build-from-source) or [verify a published JAR](docs/release.md#verify-a-release). Stop Paper, back up the previous version and leave a single plugin JAR in `plugins/`.
+1. Build `AugmentBrawl-2.0.4.jar` [from source](#build-from-source) or [verify a published JAR](docs/release.md#verify-a-release). Stop Paper, back up the previous version and leave a single plugin JAR in `plugins/`.
 2. Start Paper with Java 21. Check the console for the plugin’s ready message. The game UI is in Korean. The [optional resource pack](docs/play.md#resource-pack) adds icons and a cooldown row. You can play without a client mod or external database.
 3. **Solo** — As an admin, run `/ab practice` and choose a card. Once combat starts, try `/ab give P11` and fully draw your bow. Move sideways to steer the returning arrow.
 4. **Multiplayer** — Have everyone run `/ab join`. The host starts the match with `/ab start`.
