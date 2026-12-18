@@ -450,7 +450,7 @@ class PaperTest {
         var attack = new PrePlayerAttackEntityEvent(a, b, true);
         server.getPluginManager().callEvent(attack);
         assertTrue(attack.isCancelled());
-        assertEquals(108.6, plugin.live(b).hp(), .001);
+        assertEquals(112.6, plugin.live(b).hp(), .001);
         var ab = new PlayerSwapHandItemsEvent(a, null, null);
         server.getPluginManager().callEvent(ab);
         assertTrue(ab.isCancelled());
@@ -471,7 +471,7 @@ class PaperTest {
         assertEquals(1, plugin.game.battle().flights().size());
         server.getScheduler().performTicks(5);
         assertEquals(0, plugin.game.battle().flights().size());
-        assertEquals(103.6, plugin.live(b).hp(), .001);
+        assertEquals(107.6, plugin.live(b).hp(), .001);
         assertTrue(b.performCommand("ab leave"));
         assertFalse(plugin.member(b));
         assertFalse(plugin.game.player(b.getUniqueId()).present());
@@ -551,12 +551,12 @@ class PaperTest {
         var bush = w.getBlockAt(0, Terrain.BASE, 2);
         assertEquals(Material.SWEET_BERRY_BUSH, bush.getType());
         server.getScheduler().performTicks(20);
-        assertEquals(109, opponent.hp(), .001);
-        assertEquals(114, plugin.live(ally).hp(), .001);
+        assertEquals(113, opponent.hp(), .001);
+        assertEquals(118, plugin.live(ally).hp(), .001);
         assertEquals(1, plugin.live(ally).speed(plugin.game.now()), .001);
         assertEquals(.8, opponent.speed(plugin.game.now()), .001);
         server.getScheduler().performTicks(40);
-        assertEquals(99, opponent.hp(), .001);
+        assertEquals(103, opponent.hp(), .001);
         assertTrue(bush.isEmpty());
         assertEquals(Terrain.block(0, -1, 0), trail.getType());
         assertEquals(Terrain.block(0, -1, 2), bush.getRelative(0, -1, 0).getType());
@@ -1113,7 +1113,7 @@ class PaperTest {
         assertTrue(app.game.battle().combat().swing(app.live(a), app.live(b), 1));
         server.getScheduler().performTicks(1);
         var meter = app.arena.bars.meter(app.live(b), app.game.now(), 24);
-        assertEquals(102, meter.hp());
+        assertEquals(106, meter.hp());
         assertTrue(meter.trailing() > 0);
         assertEquals(meter.overhead(), target.text());
         server.getScheduler().performTicks(9);
@@ -1219,11 +1219,11 @@ class PaperTest {
         a.performCommand("ab give Bravo S30");
         a.performCommand("ab give Bravo P29");
         var f = app.live(b);
-        assertEquals(159, f.maxHealth());
+        assertEquals(175, f.maxHealth());
         var text =
                 net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
         String line = text.serialize(app.hud.line(f));
-        assertTrue(line.contains("♥".repeat(10) + " 159/159"), line);
+        assertTrue(line.contains("♥".repeat(10) + " 175/175"), line);
         assertTrue(
                 line.contains("❄2")
                         && line.contains("↑1")
@@ -1233,7 +1233,7 @@ class PaperTest {
         b.teleport(new Location(b.getWorld(), .5, Terrain.BASE, 2.5));
         server.getScheduler().performTicks(1);
         assertTrue(app.game.battle().combat().swing(app.live(a), f, 1));
-        assertTrue(text.serialize(app.hud.line(f)).contains("147/159"));
+        assertTrue(text.serialize(app.hud.line(f)).contains("163/175"));
         assertEquals(1, app.arena.bars.meter(f, app.game.now(), 10).trailing());
         server.getScheduler().performTicks(10);
         assertEquals(0, app.arena.bars.meter(f, app.game.now(), 10).trailing());

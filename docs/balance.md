@@ -9,7 +9,7 @@
 | Goal | Change | Effective time |
 | --- | --- | --- |
 | Short match | `/ab set rounds 3` and `/ab set round-seconds 45` or `/ab preset fast` | Next match |
-| More reading time | `/ab set pick-seconds 30` | 30 seconds per pick |
+| Use the default pick timer | `/ab set pick-seconds 30` | 30 seconds per pick |
 | Grade weights | `/ab odds 35 45 20` or `/ab odds 0 0 100` for Prism only | Update all three together, totaling 100 |
 | Slower border | `/ab set shrink 90` | Overtime lasts 90 seconds before the border reaches minimum width |
 | Reusable rules | `/ab save friends` then `/ab preset friends` | Restores lobby rules only |
@@ -35,7 +35,7 @@ G05:
 
 ## Reach and attack speed
 
-A sword deals `0.2 + 0.8 × charge²` of full damage. A half-charged sword with base damage 12 deals 4.8 before defenses. Charge rate and the interval between hits on one enemy are independent.
+Sword damage is `base damage × charge²`. A half-charged sword with base damage 12 deals 3 before defenses. Zero charge deals no damage. P24 uses the separate rule below. Charge rate and the interval between hits on one enemy are independent.
 
 | Cards | Reach in blocks | Speed factor | Full charges/s | P24 max hits/s per enemy |
 | --- | ---: | ---: | ---: | ---: |
@@ -54,7 +54,8 @@ A sword deals `0.2 + 0.8 × charge²` of full damage. A half-charged sword with 
 | --- | --- |
 | Critical hits | S05, G03 and P03 add 20, 30 and 50 percentage points for 100% total. The multiplier becomes `1.5 + 0.35 + 0.25 = 2.1` without a set bonus. |
 | Jumping | S10, G08 and P07 add one, two and three jumps. Including takeoff that is seven. Landing refills jumps. |
-| Growth | G16 grants one max HP per kill or assist. P21 grants two max HP and 0.5 sword and arrow damage per ten hits. Both grow without a separate cap until match end. |
+| Growth | G16 grants +6 max HP for the first kill or assist per regular round, then +3 per kill and +2 per assist. P21 grants two max HP and 0.5 sword and arrow damage per ten hits. Both grow without a separate cap until match end. |
+| High Ground Hunter and Giant’s Heart | Against an enemy one block higher, a grounded, fully charged hit with S15 and a ready P01 deals `12 × 1.2 + 157 × 0.05 = 22.25` before defenses. S15 only boosts the weapon hit. |
 | Defense and lifesteal | Apply attacker weakening, P27, other defenses, shields and HP in that order by default. Lifesteal uses actual HP loss, excluding absorption and overkill. |
 | Returning fan | P25 deals 80% centrally and 45% per side, capped at 125% per enemy. P11 returns at 55% with its own cap. Base damage 12 can yield `12 × 1.25 × 1.55 = 23.25`. |
 | Border | Outside players lose 9% max HP every ten ticks and can return. After the shrink ends, multiply by `1 + seconds since completion / 10`. |
@@ -66,7 +67,7 @@ A sword deals `0.2 + 0.8 × charge²` of full damage. A half-charged sword with 
 - `attackPenalty` accepts 0–99. `reduction`, `resist`, `slow` and `penalty` accept 0–100. `jumps` accepts integers 1–12 and `arrows` integers 3–45.
 - `interval` accepts 0.05–60 seconds. Most `cd` fields accept 0–600. P31’s `cd` and G31’s `delay` require at least 0.05 seconds.
 - `enabled: false` removes a card. Leave at least one enabled card in each grade with positive weight.
-- Saved values override defaults. Check older P11 files for `range: 12` and change it to 20 if desired. [Settings](../src/main/java/moe/vespera/augmentbrawl/Settings.java) removes obsolete G10 keys, fills a missing `wait` with 3 and adds missing ranged cards and attack penalties without overwriting custom values.
+- See the [2.0.3 upgrade notes](patches.md#upgrade-2-0-3) for retired fields and changes to old defaults. Check older P11 files for `range: 12` and change it to 20 if desired. [Settings](../src/main/java/moe/vespera/augmentbrawl/Settings.java) removes obsolete G10 keys, fills a missing `wait` with 3 and adds missing ranged cards and attack penalties without overwriting custom values.
 
 ## Interpret results
 

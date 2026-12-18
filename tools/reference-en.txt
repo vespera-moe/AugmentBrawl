@@ -12,7 +12,7 @@ S11|Running Start|Sprint {sprint} blocks on the ground before jumping to travel 
 S12|Quiet Aim|Arrows fired while crouching deal {bonus}% more damage after traveling at least {range} blocks.
 S13|Primer|Snowballs and fragments mark each enemy once per throw. Hit a marked target with a sword within {window}s to consume the mark and heal {heal} HP.
 S14|Long Stride|Automatically step up one-block ledges. Jump within {time}s of stepping up to travel {boost} extra blocks. Only the stronger of this boost and Running Start applies. Cooldown {cd}s.
-S15|Uppercut|During the ascent of a ground jump, land a sword hit to launch one enemy about {lift} blocks upward. Once per jump. Each target is immune to another launch for {cd}s.
+S15|High Ground Hunter|Deal {bonus}% more direct sword and bow damage when the enemy is higher by at least {gap} vertical block. Bows compare your feet at release with the target’s feet on impact.
 S16|Stomp|Land after dropping at least {fall} blocks to push enemies within {radius} blocks back {push} blocks. Cooldown {cd}s.
 S17|Relay|Alternate sword and bow hits within {window}s to add {damage} damage to the second hit.
 S18|First Snow|After {wait}s out of combat, your next sword or arrow hit slows the target by {slow}% for {time}s.
@@ -29,7 +29,7 @@ S28|Wool Coat|Repeated hits from the same enemy within {window}s deal {reduction
 S29|Sticky Snow|Snowballs hitting the ground slow enemies by {slow}% within {radius} blocks for {time}s.
 S30|Sidestep|Dodge up to {distance} blocks in your movement direction, or backward when still. Works in midair without invulnerability. By default walls stop you and even zero travel costs the {cd}s cooldown.
 
-G01|Oak Heart|Gain {hp} max HP and lose {penalty}% movement speed.
+G01|Oak Heart|Gain {hp} max HP and lose {penalty}% movement speed. When a direct incoming arrow costs you HP, shed the bark and replace the penalty with +{speed}% movement speed for {time}s. Cooldown {cd}s.
 G02|Golden Rhythm|Charge sword attacks {haste}% faster.
 G03|Bullseye|Add {crit} percentage points to sword and arrow critical chance and {critBonus} to the critical multiplier.
 G04|Warm Hands|Increase all healing you produce by {bonus}%, including your out-of-combat regeneration.
@@ -44,7 +44,7 @@ G12|Airborne Sniper|Arrows fired in midair deal {damage} bonus damage on hit and
 G13|Ringing Blade|A fully charged sword hit grants you and allies within {radius} blocks {shield} shield for {time}s. With charging disabled, trigger every {hits} sword hits. Cooldown {cd}s.
 G14|Narrow Escape|Stop sprinting and crouch on the ground to reduce incoming damage by {reduction}% for {time}s. Cooldown {cd}s.
 G15|Winter Returns|Snowballs and fragments mark each enemy once per throw, independently of S13. An arrow hit within {window}s consumes the mark for {damage} bonus damage and refunds {refund} snowballs up to capacity. Partial refills preserve recharge progress.
-G16|Growth Rings|The first kill or assist each regular round grants {first} max HP. Each subsequent contribution grants {hp}. Growth is uncapped and lasts until match end.
+G16|Growth Rings|The first kill or assist each regular round grants {first} max HP. Each subsequent kill grants {kill} and each assist grants {assist}. Growth is uncapped and lasts until match end.
 G17|Storm Forecast|Deal {threshold} damage to one enemy within {window}s to mark their position. After {delay}s lightning deals {damage} damage to enemies within {radius} blocks of the mark. Cooldown {cd}s.
 G18|Last Button|While unshielded, taking damage that leaves you at or below {threshold}% HP grants {shield} shield for {time}s. Cooldown {cd}s.
 G19|Beehive|Taking a hit summons a bee for up to {time}s. After a {delay}s warning, it chases the attacker for one sting dealing {damage} damage. Swing a sword at the approaching bee to swat it. Cooldown {cd}s.
@@ -62,7 +62,7 @@ G30|Ice Partition|Target ground within {range} blocks to raise an unbreakable 3�
 G31|Arrow Rain|After {delay}s, an arrow impact drops {arrows} arrows within {radius} blocks in three waves spaced {interval}s apart. Each wave deals {damage} damage. Roofs provide cover. Works with P32. Cooldown {cd}s.
 G32|Hextech Blade|Swing even in empty air to fire a blade wave up to {range} blocks. The first enemy hit takes {ratio}% of sword damage. Cooldown {cd}s.
 
-P01|Giant’s Heart|Gain {hp} max HP and {attack} sword damage. Lose {penalty}% movement speed.
+P01|Giant’s Heart|Gain {hp} max HP and lose {penalty}% movement speed. Land a fully charged sword hit while grounded to deal an extra {ratio}% of your max HP. With P24, land {hits} grounded sword hits after the cooldown ends. Cooldown {cd}s.
 P02|Glass Crown|Deal {bonus}% more damage and take {taken}% more.
 P03|Red Dice|Add {crit} percentage points to sword and arrow critical chance and {critBonus} to the critical multiplier.
 P04|Wind Master|Move {speed}% faster and halve the duration of slows on you.

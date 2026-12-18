@@ -234,8 +234,6 @@ public final class Battle {
 
     void warp(Fighter f, Vec p) {
         f.l.wall = null;
-        f.l.jumpFrom = -100;
-        f.l.rising = false;
         f.l.planted = 0;
         f.l.approach = 0;
         f.l.wellAnchor = null;
@@ -245,6 +243,18 @@ public final class Battle {
         f.l.prev = p;
         f.l.high = p.y();
         arena.warp(f, p);
+    }
+
+    private void growRing(Fighter f, boolean kill) {
+        boolean first = !f.contributedThisRound;
+        double gain = t.v(G16, first ? "first" : kill ? "kill" : "assist");
+        f.contributedThisRound = true;
+        f.trees++;
+        f.ringHealth += gain;
+        if (!f.alive() || gain == 0) return;
+        f.feedback().growth(now, gain, f.ringHealth);
+        if (first) arena.cue(Arena.Cue.GROW, f.pos().up(.55));
+        else arena.signal(f, G16, f.pos().up(.55));
     }
 
     void death(Fighter victim, Fighter attacker) {
@@ -285,14 +295,7 @@ public final class Battle {
                     f.assists++;
                     helpers.add(f);
                 }
-                if (f.has(G16)) {
-                    f.trees++;
-                    if (!f.contributedThisRound) {
-                        f.firstRings++;
-                        f.contributedThisRound = true;
-                    }
-                    if (f.alive()) arena.cue(Arena.Cue.GROW, f.pos().up(.55));
-                }
+                if (f.has(G16)) growRing(f, f == attacker);
                 if (f.alive() && f.trigger(S23, now))
                     combat.heal(f, f, t.v(S23, "heal"), path().child(f, S23), false);
             }

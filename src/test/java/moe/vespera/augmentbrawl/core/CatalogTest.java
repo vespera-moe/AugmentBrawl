@@ -51,7 +51,7 @@ class CatalogTest extends Fixture {
         give(a, id);
         a.l.prev = Vec.ZERO;
         switch (id) {
-            case S01 -> eq(114, a.hp());
+            case S01 -> eq(118, a.hp());
             case S02 -> {
                 swing(a, b);
                 eq(86, b.hp());
@@ -112,12 +112,10 @@ class CatalogTest extends Fixture {
                 eq(.345, velocity.z());
             }
             case S15 -> {
-                g.motion.jump(a, false);
-                pose(a, 0, .42, 0);
-                advance(1);
+                pose(b, 0, 1, 2);
                 swing(a, b);
-                eq(88, b.hp());
-                eq(.42 * Math.sqrt(1.6), velocity.y());
+                eq(85.6, b.hp());
+                eq(.23, velocity.y());
             }
             case S16 -> {
                 land();
@@ -163,7 +161,7 @@ class CatalogTest extends Fixture {
             }
             case S24 -> {
                 hit(b, a, 10);
-                eq(9, a.shield());
+                eq(12, a.shield());
             }
             case S25 -> {
                 a.l.hp = 80;
@@ -188,7 +186,7 @@ class CatalogTest extends Fixture {
             case S28 -> {
                 hit(b, a, 10);
                 hit(b, a, 10);
-                eq(81.2, a.hp());
+                eq(81.6, a.hp());
             }
             case S29 -> {
                 pose(a, Vec.ZERO, new Vec(0, -1, 1), Vec.ZERO, true, false, false);
@@ -202,8 +200,11 @@ class CatalogTest extends Fixture {
                 eq(-3, a.pos().z());
             }
             case G01 -> {
-                eq(126, a.hp());
+                eq(134, a.hp());
                 eq(.96, a.speed(0));
+                g.flights.bow(b, 1);
+                advance(1);
+                eq(1.12, a.speed(g.now));
             }
             case G02 -> eq(.3, a.haste());
             case G03 -> {
@@ -270,7 +271,7 @@ class CatalogTest extends Fixture {
             }
             case G16 -> {
                 hit(a, b, 100);
-                eq(103, a.maxHealth());
+                eq(106, a.maxHealth());
             }
             case G17 -> {
                 hit(a, b, 30);
@@ -279,7 +280,7 @@ class CatalogTest extends Fixture {
             }
             case G18 -> {
                 hit(b, a, 60);
-                eq(16, a.shield());
+                eq(22, a.shield());
             }
             case G19 -> {
                 hit(b, a, 2);
@@ -348,9 +349,11 @@ class CatalogTest extends Fixture {
                 eq(60, ice);
             }
             case P01 -> {
-                eq(145, a.hp());
-                eq(14, a.sword());
+                eq(157, a.hp());
+                eq(12, a.sword());
                 eq(.92, a.speed(0));
+                swing(a, b);
+                eq(100 - 12 - 157 * .05, b.hp());
             }
             case P02 -> {
                 hit(a, b, 10);

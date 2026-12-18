@@ -17,7 +17,8 @@ public final class Fighter {
     final Map<UUID, Integer> honeyReady = new HashMap<>();
     final Map<UUID, Integer> rootReady = new HashMap<>();
     final Map<Augment, Double> bySkill = new EnumMap<>(Augment.class);
-    int kills, assists, deaths, oreHits, ore, trees, firstRings;
+    int kills, assists, deaths, oreHits, ore, trees;
+    double ringHealth;
     boolean contributedThisRound;
     double dealt, received, restored;
     boolean present = true, playing, phoenix;
@@ -155,6 +156,21 @@ public final class Fighter {
         return trees;
     }
 
+    public double ringHealth() {
+        return ringHealth;
+    }
+
+    public double giantDamage() {
+        return has(P01) ? maxHealth() * t.pct(P01, "ratio") : 0;
+    }
+
+    boolean giantPrimed(int now) {
+        return ready(P01, now)
+                && swordInHand
+                && grounded
+                && (has(P24) ? l.giantHits >= t.count(P01, "hits") - 1 : l.fullSword);
+    }
+
     public Map<Augment, Double> skillDamage() {
         return Map.copyOf(bySkill);
     }
@@ -215,15 +231,11 @@ public final class Fighter {
                 + add(G01, "hp")
                 + add(P01, "hp")
                 + ore * t.v(P21, "hp")
-                + (trees - firstRings) * t.v(G16, "hp")
-                + firstRings * t.v(G16, "first");
+                + ringHealth;
     }
 
     public double sword() {
-        return rules.get(SWORD)
-                + add(S02, "attack")
-                + add(P01, "attack")
-                + ore * t.v(P21, "attack");
+        return rules.get(SWORD) + add(S02, "attack") + ore * t.v(P21, "attack");
     }
 
     public double arrow() {
@@ -278,7 +290,9 @@ public final class Fighter {
                 1
                         + (add(P04, "speed")
                                         - add(P01, "penalty")
-                                        - add(G01, "penalty")
+                                        - (l.haste.getOrDefault(G01, 0) > now
+                                                ? 0
+                                                : add(G01, "penalty"))
                                         + (grounded ? add(S04, "speed") : 0))
                                 / 100.0;
         for (var entry : l.haste.entrySet())
@@ -412,6 +426,7 @@ public final class Fighter {
         int lastSwap = -200,
                 every4,
                 shieldHits,
+                giantHits,
                 arrowHits,
                 twilightHits,
                 returnUntil,
@@ -436,8 +451,6 @@ public final class Fighter {
         // Short-lived combat state belongs to this life only.
         int planted,
                 stepUntil,
-                jumpFrom = -100,
-                upperImmune,
                 parryUntil,
                 parryNext,
                 smashUntil,
@@ -451,7 +464,7 @@ public final class Fighter {
                 fairyUntil,
                 breachNext;
         double approach;
-        boolean rising, lifted, windBreak, charging, fullSword, sprintNotified;
+        boolean windBreak, charging, fullSword, sprintNotified, giantShown;
         Vec wellAnchor;
         Path fairy;
         long fairyKey;

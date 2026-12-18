@@ -288,16 +288,16 @@ class MotionTest extends Fixture {
         give(a, P01);
         pose(a, 17, 0, 0);
         advance(10);
-        assertEquals(145 * .91, a.hp(), 1e-6);
+        assertEquals(157 * .91, a.hp(), 1e-6);
         pose(a, 15, 0, 0);
         advance(20);
-        assertEquals(145 * .91, a.hp(), 1e-6);
+        assertEquals(157 * .91, a.hp(), 1e-6);
         rules.set(BORDER_DAMAGE, 5);
         pose(a, 15, 0, -17);
         advance(10);
-        assertEquals(145 * .86, a.hp(), 1e-6);
+        assertEquals(157 * .86, a.hp(), 1e-6);
         advance(10);
-        assertEquals(145 * .81, a.hp(), 1e-6);
+        assertEquals(157 * .81, a.hp(), 1e-6);
     }
 
     private final java.util.List<Cue> sounds = new java.util.ArrayList<>();

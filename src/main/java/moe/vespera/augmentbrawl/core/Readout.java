@@ -45,6 +45,10 @@ public final class Readout {
         expires = now + ticks;
     }
 
+    void growth(int now, double gain, double total) {
+        notice(now, "나이테 · 최대 체력 +" + precise(gain) + " · 누적 +" + precise(total), 32);
+    }
+
     public String recent(int now) {
         amounts.values().removeIf(a -> now - a.last >= 18);
         StringJoiner out = new StringJoiner("  ");
@@ -81,6 +85,9 @@ public final class Readout {
             if (l.parryUntil > now) items.add("화살 반사 " + countdown(l.parryUntil - now));
             else if (l.parryNext > now) items.add("반사 재시도 " + countdown(l.parryNext - now));
         }
+        if (f.giantPrimed(now)) items.add("강타 +" + precise(f.giantDamage()));
+        if (l.haste.getOrDefault(G01, 0) > now)
+            items.add("참나무 가속 " + countdown(l.haste.get(G01) - now));
         if (l.wellAnchor != null) items.add("샘 · 일어나서 설치");
         if (l.drawUntil > now) items.add("발도 " + countdown(l.drawUntil - now));
         if (l.rushUntil > now) items.add("전선 " + countdown(l.rushUntil - now));
@@ -180,12 +187,13 @@ public final class Readout {
         var next = new Fighter(owner.id(), owner.name(), owner.team(), owner.rules, owner.t);
         next.ore = owner.ore;
         next.trees = owner.trees;
-        next.firstRings = owner.firstRings;
+        next.ringHealth = owner.ringHealth;
         for (Augment old : owner.loadout.list()) next.loadout.add(old);
         next.loadout.add(card);
         List<String> lines = new ArrayList<>();
         compare(lines, "최대 체력", owner.maxHealth(), next.maxHealth(), "");
         compare(lines, "검 한 타", sword(owner), sword(next), "");
+        compare(lines, "강타 추가 피해", owner.giantDamage(), next.giantDamage(), "");
         compare(
                 lines,
                 owner.has(P24) || card == P24 ? "같은 적 타격 간격" : "검 완충",

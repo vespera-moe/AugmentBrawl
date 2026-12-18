@@ -40,7 +40,7 @@ git verify-tag 1.8.4
 git push origin 1.8.4
 ```
 
-4. [새 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/new)에서 서명한 태그를 선택한다. **태그와 제목은 숫자 버전만** 쓴다. 예를 들어 둘 다 `1.8.4`로 입력한다. 변경 내용과 설치 주의점을 작성하고 아이콘·소스 ZIP을 첨부할 수 있다. 플러그인 JAR은 Actions가 자동 첨부하므로 수동으로 올릴 필요가 없다.
+4. [새 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/new)에서 서명한 태그를 선택한다. **태그와 제목은 숫자 버전만** 쓴다. 예를 들어 둘 다 `1.8.4`로 입력한다. 플레이어가 직접 해 볼 수 있는 변화와 기본 수치 예시부터 적는다. 업그레이드 방법, 다운로드 표, JAR SHA-256, 팩 SHA-1, 해당 버전의 한국어 패치 노트 링크를 넣는다. JAR의 분리 서명과 아이콘·소스 ZIP을 첨부한다. 플러그인 JAR은 Actions가 자동 첨부하므로 수동으로 올릴 필요가 없다.
 5. 프리릴리즈 체크를 해제하고 정식 게시한다. Actions의 `Build and release`에서 빌드, 증명 발급, 파일 업로드, 검증과 배포가 차례로 성공했는지 확인한다. 게시 시점과 배포 완료 시점은 다르다.
 
 ## 릴리즈 JAR 검증
@@ -50,13 +50,13 @@ git push origin 1.8.4
 아래 명령은 [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)를 사용한다. 로그인 후 이 저장소의 복제본에서 실행한다. 이후 버전은 태그와 JAR 이름을 함께 바꾼다. GPG 검증에는 [공개키](https://github.com/vespera-moe.gpg)가 필요하다. 주키 지문은 `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`이다.
 
 ```sh
-git fetch origin tag 2.0.1
-git verify-tag 2.0.1
-git verify-commit '2.0.1^{commit}'
-gh release download 2.0.1 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.1.jar'
-gh attestation verify AugmentBrawl-2.0.1.jar -R vespera-moe/AugmentBrawl \
+git fetch origin tag 2.0.3
+git verify-tag 2.0.3
+git verify-commit '2.0.3^{commit}'
+gh release download 2.0.3 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.3.jar'
+gh attestation verify AugmentBrawl-2.0.3.jar -R vespera-moe/AugmentBrawl \
   --signer-workflow vespera-moe/AugmentBrawl/.github/workflows/release.yml \
-  --source-ref refs/tags/2.0.1 --source-digest "$(git rev-parse '2.0.1^{commit}')" \
+  --source-ref refs/tags/2.0.3 --source-digest "$(git rev-parse '2.0.3^{commit}')" \
   --digest-alg sha256 --deny-self-hosted-runners
 ```
 

@@ -1,4 +1,4 @@
-# 2.0.2 defaults
+# 2.0.3 defaults
 
 **English** · [한국어](ko/reference.md)
 
@@ -18,7 +18,7 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 
 | ID | Augment | Type | Effect | Defaults |
 | --- | --- | --- | --- | --- |
-| `S01` | Extra Layer | Stat | Gain 14 max HP. | `hp=14` |
+| `S01` | Extra Layer | Stat | Gain 18 max HP. | `hp=18` |
 | `S02` | Stone Fist | Action | Gain 2 base sword damage. A fully charged sword swing can break one marked, cracked brick. Breaking cooldown 1s. | `attack=2` `cd=1` |
 | `S03` | Warm Up | Stat | Charge sword attacks 15% faster. | `haste=15` |
 | `S04` | Light Feet | Stat | Move 9% faster on the ground. | `speed=9` |
@@ -32,7 +32,7 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 | `S12` | Quiet Aim | Action | Arrows fired while crouching deal 20% more damage after traveling at least 8 blocks. | `range=8` `bonus=20` |
 | `S13` | Primer | Action | Snowballs and fragments mark each enemy once per throw. Hit a marked target with a sword within 3s to consume the mark and heal 6 HP. | `window=3` `heal=6` |
 | `S14` | Long Stride | Action | Automatically step up one-block ledges. Jump within 1.5s of stepping up to travel 3 extra blocks. Only the stronger of this boost and Running Start applies. Cooldown 5s. | `time=1.5` `boost=3` `cd=5` |
-| `S15` | Uppercut | Action | During the ascent of a ground jump, land a sword hit to launch one enemy about 1.6 blocks upward. Once per jump. Each target is immune to another launch for 5s. | `lift=1.6` `cd=5` |
+| `S15` | High Ground Hunter | Modifier | Deal 20% more direct sword and bow damage when the enemy is higher by at least 1 vertical block. Bows compare your feet at release with the target’s feet on impact. | `gap=1` `bonus=20` |
 | `S16` | Stomp | Action | Land after dropping at least 2 blocks to push enemies within 2 blocks back 1.5 blocks. Cooldown 5s. | `fall=2` `radius=2` `push=1.5` `cd=5` |
 | `S17` | Relay | Action | Alternate sword and bow hits within 4s to add 3 damage to the second hit. | `window=4` `damage=3` |
 | `S18` | First Snow | Passive | After 5s out of combat, your next sword or arrow hit slows the target by 20% for 1.5s. | `wait=5` `time=1.5` `slow=20` |
@@ -41,11 +41,11 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 | `S21` | Spare Change | Passive | Gain 4 shield when out-of-combat regeneration starts. Convert 50% of augment overhealing to shield. This shield caps at 10 and lasts 5s from the last gain. | `shield=4` `ratio=50` `cap=10` `time=5` |
 | `S22` | Rabbit Hole | Passive | Taking damage grants 18% movement speed for 1.5s. Cooldown 7s. | `time=1.5` `speed=18` `cd=7` |
 | `S23` | A Bite to Eat | Passive | Heal 9 HP on a kill or assist. Cooldown 3s. | `heal=9` `cd=3` |
-| `S24` | Walnut Shell | Passive | Taking enemy damage grants 9 shield for 4s. Cooldown 12s. | `time=4` `shield=9` `cd=12` |
+| `S24` | Walnut Shell | Passive | Taking enemy damage grants 12 shield for 4s. Cooldown 12s. | `time=4` `shield=12` `cd=12` |
 | `S25` | Lantern Fairy | Passive | Dealing HP damage calls a fairy for 4s. When healing or shield conversion is possible, it heals you and the lowest-health ally by HP percentage within 5 blocks for 4 each. The 6s cooldown begins only on use. | `radius=5` `heal=4` `time=4` `cd=6` |
 | `S26` | Snow Pouch | Modifier | Carry up to 3 snowballs and recover one every 4s. | `capacity=3` `interval=4` |
 | `S27` | Comet Trail | Modifier | Arrow hits outline the target for you and your allies for 2s. | `time=2` |
-| `S28` | Wool Coat | Modifier | Repeated hits from the same enemy within 2s deal 12% less damage. Each hit refreshes that attacker’s window. The reduction does not stack. | `window=2` `reduction=12` |
+| `S28` | Wool Coat | Modifier | Repeated hits from the same enemy within 2s deal 16% less damage. Each hit refreshes that attacker’s window. The reduction does not stack. | `window=2` `reduction=16` |
 | `S29` | Sticky Snow | Modifier | Snowballs hitting the ground slow enemies by 20% within 2 blocks for 2s. | `radius=2` `time=2` `slow=20` |
 | `S30` | Sidestep | Active | Dodge up to 3 blocks in your movement direction, or backward when still. Works in midair without invulnerability. By default walls stop you and even zero travel costs the 9s cooldown. | `distance=3` `cd=9` |
 
@@ -55,7 +55,7 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 
 | ID | Augment | Type | Effect | Defaults |
 | --- | --- | --- | --- | --- |
-| `G01` | Oak Heart | Stat | Gain 26 max HP and lose 4% movement speed. | `hp=26` `penalty=4` |
+| `G01` | Oak Heart | Passive | Gain 34 max HP and lose 4% movement speed. When a direct incoming arrow costs you HP, shed the bark and replace the penalty with +12% movement speed for 2.5s. Cooldown 9s. | `hp=34` `penalty=4` `speed=12` `time=2.5` `cd=9` |
 | `G02` | Golden Rhythm | Stat | Charge sword attacks 30% faster. | `haste=30` |
 | `G03` | Bullseye | Stat | Add 30 percentage points to sword and arrow critical chance and 0.35 to the critical multiplier. | `crit=30` `critBonus=0.35` |
 | `G04` | Warm Hands | Stat | Increase all healing you produce by 25%, including your out-of-combat regeneration. | `bonus=25` |
@@ -70,9 +70,9 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 | `G13` | Ringing Blade | Action | A fully charged sword hit grants you and allies within 4 blocks 6 shield for 3s. With charging disabled, trigger every 3 sword hits. Cooldown 6s. | `radius=4` `time=3` `shield=6` `hits=3` `cd=6` |
 | `G14` | Narrow Escape | Action | Stop sprinting and crouch on the ground to reduce incoming damage by 40% for 1s. Cooldown 7s. | `time=1` `reduction=40` `cd=7` |
 | `G15` | Winter Returns | Action | Snowballs and fragments mark each enemy once per throw, independently of S13. An arrow hit within 3s consumes the mark for 6 bonus damage and refunds 1 snowballs up to capacity. Partial refills preserve recharge progress. | `window=3` `damage=6` `refund=1` |
-| `G16` | Growth Rings | Passive | The first kill or assist each regular round grants 3 max HP. Each subsequent contribution grants 1. Growth is uncapped and lasts until match end. | `hp=1` `first=3` |
+| `G16` | Growth Rings | Passive | The first kill or assist each regular round grants 6 max HP. Each subsequent kill grants 3 and each assist grants 2. Growth is uncapped and lasts until match end. | `first=6` `kill=3` `assist=2` |
 | `G17` | Storm Forecast | Passive | Deal 30 damage to one enemy within 4s to mark their position. After 0.7s lightning deals 10 damage to enemies within 2 blocks of the mark. Cooldown 8s. | `window=4` `threshold=30` `delay=0.7` `radius=2` `damage=10` `cd=8` |
-| `G18` | Last Button | Passive | While unshielded, taking damage that leaves you at or below 40% HP grants 16 shield for 4s. Cooldown 16s. | `threshold=40` `time=4` `shield=16` `cd=16` |
+| `G18` | Last Button | Passive | While unshielded, taking damage that leaves you at or below 40% HP grants 22 shield for 4s. Cooldown 16s. | `threshold=40` `time=4` `shield=22` `cd=16` |
 | `G19` | Beehive | Passive | Taking a hit summons a bee for up to 3s. After a 0.35s warning, it chases the attacker for one sting dealing 6 damage. Swing a sword at the approaching bee to swat it. Cooldown 5s. | `damage=6` `time=3` `delay=0.35` `cd=5` |
 | `G20` | Drums of Pursuit | Passive | Drop an enemy below half HP to give yourself and allies within 6 blocks 25% speed for 3s. Cooldown 8s. | `radius=6` `time=3` `speed=25` `cd=8` |
 | `G21` | Moonwell | Passive | Every 40 damage dealt creates a well at your feet for 3s. You and allies within 3 blocks heal 4 HP per second. Cooldown 8s. | `threshold=40` `radius=3` `time=3` `heal=4` `cd=8` |
@@ -96,7 +96,7 @@ Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. Wri
 
 | ID | Augment | Type | Effect | Defaults |
 | --- | --- | --- | --- | --- |
-| `P01` | Giant’s Heart | Stat | Gain 45 max HP and 2 sword damage. Lose 8% movement speed. | `hp=45` `attack=2` `penalty=8` |
+| `P01` | Giant’s Heart | Action | Gain 57 max HP and lose 8% movement speed. Land a fully charged sword hit while grounded to deal an extra 5% of your max HP. With P24, land 3 grounded sword hits after the cooldown ends. Cooldown 2.5s. | `hp=57` `penalty=8` `ratio=5` `hits=3` `cd=2.5` |
 | `P02` | Glass Crown | Stat | Deal 32% more damage and take 15% more. | `bonus=32` `taken=15` |
 | `P03` | Red Dice | Stat | Add 50 percentage points to sword and arrow critical chance and 0.25 to the critical multiplier. | `crit=50` `critBonus=0.25` |
 | `P04` | Wind Master | Stat | Move 18% faster and halve the duration of slows on you. | `speed=18` |

@@ -25,7 +25,7 @@ class DraftTest {
         }
         assertThrows(IllegalArgumentException.class, () -> t.set(S03, "haste", -1));
         assertThrows(IllegalArgumentException.class, () -> t.set(P16, "interval", 0));
-        assertThrows(IllegalArgumentException.class, () -> t.set(G16, "hp", Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> t.set(G16, "kill", Double.NaN));
     }
 
     @Test

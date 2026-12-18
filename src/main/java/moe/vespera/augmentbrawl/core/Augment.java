@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Stable identity, Korean card copy and the numeric keys used by the engine. */
 public enum Augment {
-    S01("한 겹 더", Kind.STAT, "hp=14", "최대 체력이 {hp} 늘어난다."),
+    S01("한 겹 더", Kind.STAT, "hp=18", "최대 체력이 {hp} 늘어난다."),
     S02(
             "돌 주먹",
             Kind.ACTION,
@@ -49,10 +49,11 @@ public enum Augment {
             "한 칸 턱을 자동으로 오른다. 턱을 오른 뒤 {time}초 안에 지상 점프하면 앞으로 {boost}블록 더 뛴다. 도움닫기와 함께 쓰면 강한 도약 한 번만"
                     + " 적용한다. 대기 {cd}초."),
     S15(
-            "올려치기",
-            Kind.ACTION,
-            "lift=1.6 cd=5",
-            "지상에서 점프해 올라가는 동안 검을 맞히면 적 한 명을 약 {lift}블록 띄운다. 점프당 한 번, 같은 대상은 {cd}초간 다시 뜨지 않는다."),
+            "고지대 사냥꾼",
+            Kind.MODIFIER,
+            "gap=1 bonus=20",
+            "나보다 발 위치가 {gap}블록 이상 높은 적에게 검과 활 직격 피해가 {bonus}% 늘어난다. 활은 발사 당시 내 발과 명중 당시 적의 발 높이를"
+                + " 비교한다."),
     S16(
             "발구르기",
             Kind.ACTION,
@@ -94,7 +95,7 @@ public enum Augment {
     S24(
             "호두 껍질",
             Kind.PASSIVE,
-            "time=4 shield=9 cd=12",
+            "time=4 shield=12 cd=12",
             "적에게 피해를 받으면 {time}초간 보호막 {shield}를 얻는다. 쿨타임 {cd}초."),
     S25(
             "등불 요정",
@@ -111,7 +112,7 @@ public enum Augment {
     S28(
             "양털 외투",
             Kind.MODIFIER,
-            "window=2 reduction=12",
+            "window=2 reduction=16",
             "같은 적에게 {window}초 안에 다시 맞으면 두 번째 피격부터 받는 피해가 {reduction}% 줄어든다. 공격자별로 마지막 피격 시점부터"
                     + " {window}초가 지나면 초기화된다. 감소율은 중첩되지 않는다."),
     S29(
@@ -125,7 +126,12 @@ public enum Augment {
             "distance=3 cd=9",
             "지상과 공중에서 이동 방향으로 최대 {distance}블록 피한다. 멈춰 있으면 뒤로 이동한다. 무적 시간은 없으며 벽이 있으면 벽 앞까지 이동한다. 이동"
                     + " 거리가 0블록이어도 발동 시 항상 {cd}초 쿨타임이 시작된다."),
-    G01("참나무 심장", Kind.STAT, "hp=26 penalty=4", "최대 체력이 {hp} 늘어나고 이동 속도가 {penalty}% 줄어든다."),
+    G01(
+            "참나무 심장",
+            Kind.PASSIVE,
+            "hp=34 penalty=4 speed=12 time=2.5 cd=9",
+            "최대 체력 +{hp}, 이동 속도 −{penalty}%. 적의 직사 화살로 체력이 깎이면 껍질이 벗겨져 {time}초간 이동 속도가 +{speed}%로"
+                + " 바뀐다. 쿨타임 {cd}초."),
     G02("황금 박자", Kind.STAT, "haste=30", "검 공격 충전 속도가 {haste}% 빨라진다."),
     G03(
             "정곡",
@@ -191,8 +197,9 @@ public enum Augment {
     G16(
             "나이테",
             Kind.PASSIVE,
-            "hp=1 first=3",
-            "정규 라운드마다 첫 처치 또는 도움으로 최대 체력 +{first}. 이후 기여마다 +{hp}. 경기 종료까지 제한 없이 쌓인다."),
+            "first=6 kill=3 assist=2",
+            "정규 라운드마다 첫 처치 또는 도움으로 최대 체력 +{first}. 이후 처치마다 +{kill}, 도움마다 +{assist}. 경기 종료까지 제한 없이"
+                + " 쌓인다."),
     G17(
             "낙뢰 예보",
             Kind.PASSIVE,
@@ -202,7 +209,7 @@ public enum Augment {
     G18(
             "마지막 단추",
             Kind.PASSIVE,
-            "threshold=40 time=4 shield=16 cd=16",
+            "threshold=40 time=4 shield=22 cd=16",
             "보호막이 없을 때 피해를 받아 체력이 {threshold}% 이하가 되면 {time}초간 보호막 {shield}을 얻는다. 쿨타임 {cd}초."),
     G19(
             "벌집",
@@ -276,9 +283,10 @@ public enum Augment {
                     + " 기존 지형을 덮어쓰지 않는다. 쿨타임 {cd}초."),
     P01(
             "거인의 심장",
-            Kind.STAT,
-            "hp=45 attack=2 penalty=8",
-            "최대 체력이 {hp} 늘고 검 공격력이 {attack} 오른다. 몸이 무거워져 이동 속도가 {penalty}% 줄어든다."),
+            Kind.ACTION,
+            "hp=57 penalty=8 ratio=5 hits=3 cd=2.5",
+            "최대 체력 +{hp}, 이동 속도 −{penalty}%. 지상에서 완충 검을 맞히면 내 최대 체력의 {ratio}%만큼 추가 피해. 태엽 풀린 검은 준비"
+                + " 후 지상 검 {hits}타째 발동. 쿨타임 {cd}초."),
     P02("유리 왕관", Kind.STAT, "bonus=32 taken=15", "주는 피해가 {bonus}% 늘고 받는 피해도 {taken}% 늘어난다."),
     P03(
             "붉은 주사위",

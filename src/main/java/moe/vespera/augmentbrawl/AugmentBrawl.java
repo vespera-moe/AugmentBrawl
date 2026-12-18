@@ -244,10 +244,10 @@ public class AugmentBrawl extends JavaPlugin {
                             Fighter f = live(p);
                             if (f != null) {
                                 Kit.sync(p, f, game.now());
-                                if ((f.has(Augment.S03) || f.has(Augment.G02) || f.has(Augment.G13))
+                                boolean haste = f.has(Augment.S03) || f.has(Augment.G02);
+                                if ((haste || f.has(Augment.G13) || f.has(Augment.P01))
                                         && f.chargeCompleted(p.getCooledAttackStrength(.5f))
-                                        && (f.has(Augment.S03) || f.has(Augment.G02)))
-                                    arena.signal(f, Augment.S03, f.pos());
+                                        && haste) arena.signal(f, Augment.S03, f.pos());
                             }
                         });
             if (game.now() % 5 == 0) hud.update();

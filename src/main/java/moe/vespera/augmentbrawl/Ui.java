@@ -76,7 +76,7 @@ final class Ui {
         SPYGLASS,
         WATER_BUCKET,
         IRON_HORSE_ARMOR,
-        IRON_SWORD,
+        POINTED_DRIPSTONE,
         ANVIL,
         STICK,
         SNOWBALL,

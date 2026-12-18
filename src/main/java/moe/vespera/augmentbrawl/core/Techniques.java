@@ -29,6 +29,11 @@ final class Techniques {
         if (l.wall != null) checkWall(f);
         if (!f.alive()) return;
         if (l.asleepUntil > g.now && g.now % 6 == 0) g.arena.signal(f, G34, f.eye().up(.38));
+        if (f.giantPrimed(g.now) && !l.giantShown) {
+            l.giantShown = true;
+            Vec right = f.aim().horizontal().unit().rotate(Math.PI / 2);
+            g.arena.signal(f, P01, f.pos().up(f.eye * .61).add(right.times(.45 * f.scale())));
+        }
         if (f.has(G33) || f.has(P33)) approach(f);
         if (l.rushUntil > g.now && g.now % 4 == 0) g.arena.pulse(P33, f.pos(), t.v(P33, "radius"));
         if (f.has(P29) && f.ready(P29, g.now) && g.now % 6 == 0) {
@@ -114,15 +119,6 @@ final class Techniques {
 
     void struck(Fighter f, Fighter e, Path path) {
         if (!e.alive() || !f.alive()) return;
-        var l = f.l;
-        if (f.has(S15) && l.rising && !l.lifted && !f.grounded && e.l.upperImmune <= g.now) {
-            l.lifted = true;
-            e.l.upperImmune = g.now + t.cd(S15);
-            g.arena.velocity(
-                    e, new Vec(0, .42 * Math.sqrt(t.v(S15, "lift")), 0), Arena.Motion.VERTICAL);
-            g.combat.cc(f, e);
-            g.arena.signal(f, S15, e.pos());
-        }
         if (!f.has(G33)) return;
         var previous = e.l.cuts.get(f.id());
         boolean current = previous != null && previous.life == f.serial;

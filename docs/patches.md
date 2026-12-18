@@ -1,37 +1,154 @@
-# Patch history
+# AugmentBrawl patch notes
 
-**English** · [한국어](ko/patches.md)
+**English** · [한국어](ko/patches.md) · [Play guide](play.md) · [All augments](reference.md) · [Balance and settings](balance.md)
 
-[Guides](README.md) · [Defaults](reference.md) · [Balance](balance.md)
+[2.0.3](#v2-0-3) · [2.0.2](#v2-0-2) · [2.0.1](#v2-0-1) · [2.0.0](#v2-0-0) · [1.8.3](#v1-8-3) · [1.8.2](#v1-8-2)
 
-These notes compare 18 retained source snapshots and playtest results. Versions before 1.8.2 were development builds. The first public GitHub release was 1.8.2.
+Each entry uses the defaults for that release. Public releases start at 1.8.2. These releases run on Paper 1.21.11 and Java 21.
 
-## 2.0.1 · 2026-12-17 · 3D arrows and blade impacts
+<a name="v2-0-3"></a>
 
-- Arrows use the vanilla 3D model and point along their flight path, including piercing shots, fans, deflections, returns and Arrow Rain. Players see the same model with or without the icon pack. Fireworks keep their own appearance.
-- G32 Hextech Blade now plays a hurt sound at the target and shows the hit flash on practice targets as well as players. A fully absorbed hit keeps the shield cue. Damage, hitboxes, knockback and immunity timing are unchanged.
-- Updating from 2.0.0 only requires replacing the JAR. The resource pack and settings are unchanged. This release also includes the fix for replacing the read-only icon mount during deployment and rollback.
+## 2.0.3 · Turn extra health into a harder hit
 
-## 2.0.0 · 2026-12-17 · Breakable cover and combat techniques
+2026-12-18 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/2.0.3)
 
-- The pool now has 99 augments. G33 Crimson Pursuit rewards three sword hits on one enemy. G34 Drowsy Quill makes a fully drawn arrow put its target to sleep. P33 Breakthrough protects a sprinting approach. P34 Shrink Engine changes body size, eye height and hitbox. P35 Follow-up Slash turns a forward air swing after a sprint hit into a dash. The five active augments still use the same two controls.
+**Giant’s Heart turns extra health into a heavier sword hit.** With this card alone, you start at 157 HP. A fully charged strike with both feet on the ground deals **19.85 damage** before defenses, up from 14. Add Growth Rings and that hit gets stronger as the match goes on.
+
+- **Giant’s Heart (P01)** gives +57 max HP, up from +45. Its old +2 sword damage becomes a heavy hit worth 5% of your max HP on a 2.5-second cooldown. The 8% movement penalty stays. With Unwound Sword (P24), land three grounded hits after the cooldown to trigger it.
+- **Growth Rings (G16)** grants +6 max HP for your first kill or assist each regular round. After that, kills grant +3 and assists +2. A kill, an assist and another kill add up to **+11 max HP**. There’s no cap or instant heal. You keep the bonus through respawns and into overtime, when growth stops.
+- **Oak Heart (G01)** gives +34 max HP, up from +26. When a direct arrow costs you HP, your movement speed goes from −4% to +12% for 2.5 seconds. Use the burst to close the gap. It can trigger once every 9 seconds.
+- **High Ground Hunter (S15)** replaces Uppercut. Hit an enemy at least one block above you for **20% more direct sword or bow damage**. Arrows compare your feet at release with the target’s feet at impact. Jumping off a ledge after shooting won’t increase the damage.
+
+| Defensive augment | Before | Now |
+| --- | ---: | ---: |
+| Extra Layer (S01) · max HP | +14 | +18 |
+| Walnut Shell (S24) · shield | 9 | 12 |
+| Wool Coat (S28) · damage reduction on repeat hits from the same enemy within 2 seconds | 12% | 16% |
+| Last Button (G18) · shield at 40% HP or less | 16 | 22 |
+
+**Upgrading from 2.0.2**
+
+Stop Paper, back up the plugin folder and replace the JAR. If you host the optional icon pack, **update the ZIP and its SHA-1 together** before restarting so players see the new S15 icon.
+
+<a name="upgrade-2-0-3"></a>
+
+**What happens to `augments.yml`?** The first upgrade from 2.0.2 saves the original as `augments-before-tank.yml`. Disabled cards stay disabled. Values matching the previous defaults move to the new ones. Compatible custom values carry over.
+
+- High Ground Hunter uses `S15.gap` and `S15.bonus`. The old `lift` and `cd` settings no longer apply.
+- Growth Rings splits `G16.hp` into `kill` and `assist`. If you set a custom rate, it fills both unless you already set them separately.
+- Giant’s Heart replaces `P01.attack` with `ratio`, `hits` and `cd`. Check the [new defaults](reference.md) if you tuned sword damage.
+
+<a name="v2-0-2"></a>
+
+## 2.0.2 · More time to pick and stronger rewards for a full charge
+
+2026-12-17 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/2.0.2)
+
+**The default pick timer doubles from 15 to 30 seconds.** Once the round starts, waiting for your sword to recharge pays off more than it used to.
+
+- **Sword timing.** With the default sword, a half-charged hit drops from 4.8 damage to **3**. A full charge still deals **12**. At zero charge the hit deals no damage. Unwound Sword (P24) keeps its own attack rhythm.
+- **Arrow trails.** A brighter white trail makes ordinary shots easier to follow. Draw the bow all the way and a gold and white spiral follows the arrow as it leaves the bow.
+
+| Sword charge | 2.0.1 | 2.0.2 |
+| --- | ---: | ---: |
+| 25% | 3 | 0.75 |
+| 50% | 4.8 | 3 |
+| 100% | 12 | 12 |
+
+**Upgrading from 2.0.1**
+
+Replace the JAR while Paper is stopped. Keep your world and the 2.0.1 icon pack. **Existing servers keep their saved timer.** Hosts can run `/ab set pick-seconds 30` in the lobby. For a lasting change, set `pick-seconds: 30` in `config.yml` before starting Paper.
+
+<a name="v2-0-1"></a>
+
+## 2.0.1 · Arrows point where they fly and blade hits are easier to read
+
+2026-12-17 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/2.0.1)
+
+**You can see a returning arrow turn around.** Arrows now use Minecraft’s 3D model, so the tip points along the flight path even when a shot changes direction.
+
+- Watch a fan of arrows spread, a deflected shot fly back or Arrow Rain fall from above. The model works without the optional pack. Rockets keep their firework model.
+- **Hextech Blade (G32)** makes the target flash red and plays a hurt sound where the wave hits. A shield that absorbs the entire hit plays the shield sound. This works on practice targets too.
+- Damage, hitboxes, knockback and immunity timing stay the same.
+
+**Upgrading from 2.0.0**
+
+Replace the JAR while Paper is stopped. Your settings, world and icon pack carry over. The bundled deployment tool also fixes a problem that could leave the icon pack unavailable after an update or rollback.
+
+<a name="v2-0-0"></a>
+
+## 2.0.0 · Break through cover and build around five new augments
+
+2026-12-17 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/2.0.0)
+
+**That cracked wall can now become a firing lane.** Break one brick with a fully charged Stone Fist hit or a direct Fireworks Expert rocket. The next shot can pass through. Copper pillars stay standing, and the wall repairs itself at the end of the round.
+
+The five new augments bring the total to **99**. They all use actions you already know.
+
+- **Crimson Pursuit (G33)** makes an enemy bleed after three sword hits. Sprint toward them to close the gap faster.
+- **Drowsy Quill (G34)** puts an enemy to sleep after a fully drawn shot. Damage wakes them.
+- **Breakthrough (P33)** protects you from distant arrows and blade waves as you sprint toward an enemy with your sword drawn.
+- **Shrink Engine (P34)** makes you smaller and harder to hit. Your eye level drops too.
+- **Follow-up Slash (P35)** lets you dash after a sprint hit. Keep moving forward and swing into open air.
+
+We reworked 16 augments and improved the cues for 41 others. Parry an incoming arrow with Clamshell (G26), sidestep the second strike from Afterimage Sprint (P09) or preview how a pick changes your build. The five active skills still use the same two controls.
+
+Thanks to [Seojun Yun](https://github.com/designed-re) for improving [line-of-sight checks](https://github.com/vespera-moe/AugmentBrawl/pull/1) and [collision detection](https://github.com/vespera-moe/AugmentBrawl/pull/2).
+
+<details>
+<summary>More changes to existing augments and terrain</summary>
+
 - S02 and P32 break one cracked stone brick per charged sword strike or direct rocket hit, with a one-second cooldown. Fireworks resolve damage against cover before opening it. Copper supports, floors and walkways stay intact. The round restores broken blocks when it ends.
 - S06 braces after standing still. S14 rewards jumping from a ledge. S15 launches a target during a rising jump. S25 summons a fairy that waits for a useful heal. G16 grants 3 maximum HP on the first kill or assist of each regular round and 1 thereafter.
 - Swat G19 bees with a sword or time a G26 swing to deflect a frontal arrow. Dodge P09 afterimages. P10 needs an actual wall collision. P11 pauses for 0.2 seconds after its last outgoing hit. P12 previews a spring before placement. P18 banks a wave for the next sword hit. A rocket's direct hit and simultaneous blast count together for G22 and P15.
-- Draft previews reflect your build. Combat feedback shows actual healing, mitigation, marks and readiness. Seojun Yun contributed the line-of-sight and collision optimizations in [#1](https://github.com/vespera-moe/AugmentBrawl/pull/1) and [#2](https://github.com/vespera-moe/AugmentBrawl/pull/2).
+
+</details>
 
 **Upgrading from 1.x**
 
-Back up the plugin folder and update the [icon pack and SHA-1](play.md#resource-pack). The first catalog migration saves the original as `augments-before-2.0.yml`. Compatible settings and disabled cards carry over. New cards start enabled. The old S06 default of 30% becomes 20% with a 70% brace. The migration removes `S14.speed`, `S15.height`, `S15.damage` and `P10.range`. See the [defaults](reference.md) for the replacement fields. The new arena uses `arena-foundry-id` and leaves the old world in place. Border sizes remain 32, 48, 64 and 80 blocks.
+Stop Paper, back up the plugin folder and replace the JAR. Update the optional pack and its SHA-1 together. The arena gets a new world and the old world stays on disk.
 
-## 1.8.3 · 2026-12-17 · Java package migration
+The first upgrade saves `augments.yml` as `augments-before-2.0.yml`. Compatible custom settings and disabled cards carry over. The five new cards start enabled.
 
-- Gradle group `moe.vespera` and base package `moe.vespera.augmentbrawl`. Update imports and rebuild integrations that reference plugin classes directly.
-- Keep the same plugin name, commands, data paths, settings, 94 card values and pack. Operators can replace the JAR directly.
-- Check that the Paper entry point matches a packaged class. The receiver also accepts retries of 1.8.2.
-- The republished release adds English guides and separate Korean editions. The JAR and pack are byte-identical to the first 1.8.3 publication.
+<a name="upgrade-2-0-0"></a>
 
-## 1.8.2 · 2026-12-17 · Shooter visibility
+**Changes to custom settings.** The old S06 default of 30% becomes 20% normally and 70% when braced. The game retires `S14.speed`, `S15.height`, `S15.damage` and `P10.range`. The new arena uses `arena-foundry-id`. Border widths remain 32, 48, 64 and 80 blocks.
+
+<a name="v1-8-3"></a>
+
+## 1.8.3 · English and Korean guides for all 94 augments
+
+2026-12-17 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/1.8.3)
+
+**Looking up a card or setting up a match?** The guides now cover all 94 augments and 36 match settings in English and Korean. The game itself still uses Korean.
+
+- **Players** can keep their builds. Card values, commands and controls are the same as in 1.8.2.
+- **Server owners** can keep their settings, player data and icon pack. If you already installed 1.8.3, you’re up to date.
+
+**Upgrading from 1.8.2**
+
+Stop Paper, back up the plugin folder and replace the JAR. If your own plugin imports AugmentBrawl classes, update those imports to `moe.vespera.augmentbrawl` and rebuild. The Gradle group is now `moe.vespera`.
+
+The republished 1.8.3 includes updated guides and build tools in the source ZIP. The JAR, its signature and the icon pack are identical to the original 1.8.3 files.
+
+<a name="v1-8-2"></a>
+
+## 1.8.2 · First public release and a clearer view when firing
+
+2026-12-17 · [Release and downloads](https://github.com/vespera-moe/AugmentBrawl/releases/tag/1.8.2)
+
+**Start with the same sword and bow as everyone else.** Pick augments between rounds to decide what kind of fighter you become. Try a returning arrow with lifesteal or chain several jumps into a heavy landing.
+
+- Play free-for-all or team matches with **2–16 players**, or practice solo. Choose from 94 augments across Silver, Gold and Prism.
+- Your own arrows, snowballs, blade waves and fireworks leave fewer particles around your crosshair. Other players still see the full effects. Incoming attacks and danger warnings stay visible.
+- Open `/ab` for the menu. For a group match, everyone runs `/ab join` and the host runs `/ab start`. An admin can try `/ab practice` alone.
+
+**Installation**
+
+Stop Paper, place `AugmentBrawl-1.8.2.jar` in `plugins/` and start the server. The optional resource pack adds icons and cooldowns. Players can join without a client mod.
+
+<details>
+<summary>How much clearer was the view? A three-player comparison</summary>
 
 Rapid fan shots and fireworks obscured targets. Filter the shooter’s own effects within about two blocks of their eyes and inside a narrow cone along their current aim. Its radius is `0.18 + 0.055 × forward distance` blocks plus particle spread. Test the segments between trail endpoints too.
 
@@ -54,7 +171,11 @@ An isolated Paper 1.21.11 test counted particle packets, each potentially carryi
 
 Cumulative damage stayed at 109.68 for the shooter, 36 for the opponent and zero for the ally. Field of view and graphics settings affect perceived visibility.
 
-## 1.8.1 · 2026-12-17 · Sword reach and speed
+</details>
+
+## Earlier development builds
+
+### 1.8.1 · 2026-12-17 · Sword reach and speed
 
 | Cards | Before | After | Retained |
 | --- | --- | --- | --- |
@@ -65,7 +186,7 @@ Cumulative damage stayed at 109.68 for the shooter, 36 for the opponent and zero
 
 Speed penalties multiply. Migration fills missing penalty fields. P24 carries fractional ticks to the next eligible hit. See [worked examples](balance.md#reach-and-attack-speed).
 
-## 1.8.0 · 2026-12-17 · Four ranged cards
+### 1.8.0 · 2026-12-17 · Four ranged cards
 
 The pool grew from 90 to 94 cards with 30 Silver, 32 Gold and 32 Prism. Grade weights stayed at 35/45/20. Given a Gold roll and full eligibility, the chance of seeing one specific Gold card in three initial offers changed from `3/30 = 10%` to `3/32 = 9.375%`. The same applies to Prism.
 
@@ -78,7 +199,7 @@ The pool grew from 90 to 94 cards with 30 Silver, 32 Gold and 32 Prism. Grade we
 
 Migration adds missing entries. The resource pack gained four icons and cooldown displays.
 
-## 1.7.0 through 1.4.3 · 2026-12-17
+### 1.7.0 through 1.4.3 · 2026-12-17
 
 | Version | Change |
 | --- | --- |
@@ -88,7 +209,7 @@ Migration adds missing entries. The resource pack gained four icons and cooldown
 | 1.4.4 | Distinguish weak, charged and sprint hits by sound. Restore directional reactions while preserving damage calculations. |
 | 1.4.3 | Check external pack ID, path, digest and download success before enabling icons. |
 
-## 1.4.2 through 1.0.0 · 2026-12-16
+### 1.4.2 through 1.0.0 · 2026-12-16
 
 | Version | Change |
 | --- | --- |

@@ -211,6 +211,13 @@ final class OnHit {
                         ticks * i / parts,
                         () -> heal(f, f, t.v(S19, "heal") / parts, next, false));
         }
+        if (lost > 0
+                && hit.type() == Combat.Type.ARROW
+                && hit.firedFrom() != null
+                && proc(f, G01, path)) {
+            f.haste(G01, now + t.ticks(G01, "time"));
+            g.arena.signal(f, G01, f.pos().up(.83));
+        }
         if (proc(f, S22, path)) {
             f.haste(S22, now + t.ticks(S22, "time"));
             g.arena.cue(Arena.Cue.HASTE, f.pos());

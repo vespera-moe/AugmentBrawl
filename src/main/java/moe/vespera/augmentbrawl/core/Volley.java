@@ -10,7 +10,7 @@ final class Volley {
     final Fighter owner;
     final Vec origin;
     final boolean crouched, airborne, rockets;
-    final double base;
+    final double base, releaseY;
     final Map<UUID, Double> direct = new HashMap<>(), back = new HashMap<>();
     final Set<UUID> counted = new HashSet<>(), marked = new HashSet<>();
     final Map<UUID, Integer> fragments = new HashMap<>();
@@ -24,6 +24,7 @@ final class Volley {
         this.path = path;
         this.base = base;
         origin = owner.eye();
+        releaseY = owner.pos().y();
         crouched = owner.sneaking;
         airborne = !owner.grounded;
         rockets = owner.has(P32);

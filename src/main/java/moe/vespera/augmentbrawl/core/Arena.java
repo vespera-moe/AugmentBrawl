@@ -44,6 +44,7 @@ public interface Arena {
         COMBO,
         CHIME,
         GROW,
+        GIANT_STRIKE,
         ORE,
         GOLEM_SHOT,
         CHARGE,

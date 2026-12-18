@@ -10,7 +10,7 @@
 2. Model match state in pure Java so tests can run through arena sizing, scoring, respawns, overtime and simultaneous elimination without starting Paper.
 3. Play the first 90 cards locally. Use one definition for each card’s numbers and in-game text. Refine ammo, arrow returns, borders, hit sounds and health feedback through live play.
 4. Compare clients with different roles on an isolated Paper server. Inspect packets and damage separately for friendly terrain, enemy fields and shooter-only effects.
-5. Add four ranged cards. Track hit counts and damage caps for split, returning and explosive shots. Trade reach for charge speed and clear the shooter’s sightline.
+5. Add four ranged cards. Track hit counts and damage caps for split, returning and explosive shots. Trade reach for charge speed and clear the shooter’s sightline. The five new augments in 2.0.0 brought the total from 94 to 99.
 
 ## From input to display
 

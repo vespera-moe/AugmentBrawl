@@ -24,7 +24,7 @@ Everyone starts with identical gear. Each pick rolls one grade for the lobby. In
 - Up to three offers appear. Reroll each slot once from the unused part of the shuffled pool. Discarded cards stay out for that pick.
 - Each ID is unique. Similar effects across grades stack. All three jump cards allow seven jumps including takeoff.
 - Two active slots keep controls manageable. Further actives leave the pool once both slots fill. Many effects trigger through ordinary actions such as swinging, sprinting or landing.
-- After 15 seconds the default timeout picks a random remaining offer. Players at capacity or without eligible cards skip that pick.
+- After 30 seconds the default timeout picks a random remaining offer. Players at capacity or without eligible cards skip that pick.
 
 ## What survives a transition
 

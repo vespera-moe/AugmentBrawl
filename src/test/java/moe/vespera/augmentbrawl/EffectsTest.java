@@ -145,6 +145,43 @@ class EffectsTest {
     }
 
     @Test
+    void tankAndElevationCuesUseDistinctSoundsAndMaterials() {
+        var owner = game.player(a.getUniqueId());
+        Vec at = new Vec(0, .85, 3);
+        // Give the shared sound budget time to refill between unrelated procs.
+        arena.signal(owner, G01, at);
+        assertTrue(b.heard("item.axe.strip"));
+        assertTrue(b.fragments.contains(Material.OAK_LOG));
+        for (int i = 0; i < 4; i++) game.tick();
+        b.clearFrame();
+        arena.signal(owner, P01, at);
+        assertTrue(b.heard("item.armor.equip_iron"));
+        assertTrue(b.fragments.contains(Material.IRON_BLOCK));
+        for (int i = 0; i < 4; i++) game.tick();
+        b.clearFrame();
+        arena.cue(Cue.GIANT_STRIKE, at);
+        assertTrue(b.heard("entity.iron_golem.attack"));
+        assertTrue(b.fragments.contains(Material.IRON_BLOCK));
+        for (int i = 0; i < 4; i++) game.tick();
+        b.clearFrame();
+        arena.cue(Cue.GROW, at);
+        assertTrue(b.heard("entity.experience_orb.pickup"));
+        for (double radius : new double[] {.42, .87}) {
+            long points =
+                    b.points.stream()
+                            .filter(p -> p.particle() == Particle.DUST_COLOR_TRANSITION)
+                            .filter(p -> Math.abs(p.pos().distance(at.up(-.44)) - radius) < .001)
+                            .count();
+            assertTrue(points >= 8);
+        }
+        for (int i = 0; i < 4; i++) game.tick();
+        b.clearFrame();
+        arena.signal(owner, S15, at);
+        assertTrue(b.heard("block.note_block.pling"));
+        assertFalse(b.streaks.isEmpty());
+    }
+
+    @Test
     void crescentAndCutsRespectTheShooterAndLowDensityMode() {
         var owner = game.player(a.getUniqueId());
         owner.pose(Vec.ZERO, new Vec(0, 0, 1), Vec.ZERO, true, false, false, 1.62);
@@ -975,7 +1012,7 @@ class EffectsTest {
         assertTrue(a.heard("entity.player.attack.strong"));
         assertTrue(b.heard("entity.player.hurt"));
         assertTrue(b.heard("block.note_block.bit"));
-        assertEquals(78, enemy.hp(), .001);
+        assertEquals(82, enemy.hp(), .001);
         for (int i = 1; i < t.ticks(G17, "delay"); i++) game.tick();
         assertTrue(world.bolts.isEmpty());
         game.tick();
@@ -983,13 +1020,13 @@ class EffectsTest {
         assertEquals(new Vec(0, 0, 2), Kit.feet(world.bolts.getFirst().getLocation()));
         assertFalse(a.heard("entity.lightning_bolt.impact"));
         assertFalse(a.heard("entity.arrow.hit_player"));
-        assertEquals(68, enemy.hp(), .001);
+        assertEquals(72, enemy.hp(), .001);
         assertTrue(game.grant(f.id(), P11));
         game.battle().flights().bow(f, 1);
         for (int j = 0; j < 5 + t.ticks(P11, "delay"); j++) game.tick();
         assertTrue(a.heard("entity.arrow.hit_player"));
         assertTrue(a.heard("item.trident.return"));
         assertTrue(a.heard("block.amethyst_block.hit"));
-        assertEquals(49.4, enemy.hp(), .001);
+        assertEquals(53.4, enemy.hp(), .001);
     }
 }

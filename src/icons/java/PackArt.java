@@ -296,8 +296,19 @@ public final class PackArt {
                 poly(SUN, 8, 0, 16, 2, 11, 8);
             }
             case 15 -> {
-                sword(ICE);
-                line(RED, 3, 2, 8, 2, 3, 7, 3);
+                // A rising arrow aimed at a target on a stepped stone ledge.
+                box(INK, 11, 12, 10, 9);
+                box(METAL, 12, 13, 9, 2);
+                box(DARK, 12, 15, 9, 5);
+                box(METAL, 8, 17, 4, 2);
+                disc(INK, 15, 6, 6);
+                disc(RED, 15, 6, 5);
+                disc(WHITE, 15, 6, 3);
+                disc(RED, 15, 6, 1);
+                line(INK, 4, 2, 18, 12, 8);
+                line(ICE, 2, 2, 18, 12, 8);
+                poly(SUN, 7, 8, 14, 6, 12, 13);
+                line(AQUA, 2, 1, 14, 1, 19, 6, 19);
             }
             case 16 -> {
                 boot(METAL);

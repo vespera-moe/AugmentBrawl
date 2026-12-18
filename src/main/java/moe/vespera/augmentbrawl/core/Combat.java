@@ -217,6 +217,13 @@ public final class Combat {
             base *= 1 + t.pct(P05, "bonus");
             g.arena.cue(COMBO, e.pos().up(1.1));
         }
+        // Compare feet, never the arrow origin at eye height. Keep the bonus on the direct
+        // weapon component so on-hit damage and explosions do not gain a second multiplier.
+        double feetY = sword ? h.origin().y() : shot.releaseY;
+        if (f.has(S15) && e.pos().y() - feetY >= t.v(S15, "gap")) {
+            base *= 1 + t.pct(S15, "bonus");
+            if (first) g.arena.signal(f, S15, e.pos().up(e.bodyHeight() * .65));
+        }
         double amount = base * factor;
         if (first) {
             if (f.has(S17)
@@ -320,6 +327,16 @@ public final class Combat {
         }
         if (sword) {
             g.skills.sword(f, e, h.path(), amount);
+            // Keep Giant's Heart out of the copy made for P09 and the critical-hit multiplier.
+            if (f.grounded
+                    && f.ready(P01, now)
+                    && (f.has(P24) ? ++l.giantHits >= t.count(P01, "hits") : full)) {
+                f.trigger(P01, now);
+                l.giantHits = 0;
+                l.giantShown = false;
+                amount += f.giantDamage();
+                g.arena.cue(GIANT_STRIKE, e.pos().up(.18));
+            }
             if (full && f.has(S02)) g.arena.signal(f, S02, e.pos().up(e.bodyHeight() * .45));
         }
         if (shot != null && shot.sleep && !shot.slept && h.skill() != P11 && f.ready(G34, now))

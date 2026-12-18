@@ -126,32 +126,55 @@ class FoundryCombatTest extends Fixture {
     }
 
     @Test
-    void uppercutIsLimitedPerJumpAndVictimAndRequiresActualAscent() {
+    void highGroundHunterChecksFeetForEverySwordHitWithoutLaunchingOrLockingTheTarget() {
         give(a, S15);
-        give(c, S15);
-        pose(c, .4, 0, 0);
-        advance(1);
+        pose(b, 0, .999, 2);
+        assertTrue(swing(a, b));
+        assertEquals(88, b.hp());
+        advance(5);
+        pose(b, 0, 1, 2);
+        assertTrue(g.combat.swing(a, b, .5));
+        assertEquals(88 - 3 * 1.2, b.hp(), 1e-8);
+        assertEquals(.23, velocity.y(), 1e-8);
+        advance(5);
         pose(a, 0, .4, 0);
+        pose(b, 0, 1.5, 2);
+        assertTrue(swing(a, b));
+        assertEquals(70, b.hp(), 1e-8);
+        assertEquals(3, moves);
+        assertTrue(Cooldown.read(a, users, g.now).isEmpty());
+    }
+
+    @Test
+    void bowsUseTheShootersFeetAtReleaseAndTheVictimsFeetAtContact() {
+        give(a, S15);
+        pose(b, 0, 0, 7);
+        assertTrue(g.flights.bow(a, 1));
         advance(1);
-        swing(a, b);
-        assertEquals(0, b.l.upperImmune, "other knockback did not start a jump");
-        advance(6);
+        pose(a, 0, 1, 0);
+        pose(b, 0, 1, 7);
+        advance(2);
+        assertEquals(85.6, b.hp(), 1e-8);
+        advance(5);
+        assertTrue(g.flights.bow(a, 1));
         pose(a, 0, 0, 0);
-        advance(1);
-        g.motion.jump(a, false);
-        pose(a, 0, .42, 0);
-        advance(1);
-        swing(a, b);
-        int until = b.l.upperImmune;
-        assertEquals(100, until - g.now);
-        g.motion.jump(c, false);
-        pose(c, .4, .35, 0);
-        advance(1);
-        swing(c, b);
-        assertEquals(until, b.l.upperImmune);
-        assertFalse(c.l.lifted);
-        assertTrue(a.l.lifted);
-        assertEquals(99, Cooldown.read(c, users, g.now).getFirst().ticks());
+        advance(3);
+        assertEquals(73.6, b.hp(), 1e-8, "falling after release cannot earn a bonus");
+    }
+
+    @Test
+    void heightBonusOnlyScalesTheDirectWeaponPortion() {
+        give(a, S15, P24, G32, S20);
+        pose(b, 0, 1, 2);
+        for (int i = 0; i < 3; i++) {
+            assertTrue(g.combat.swing(a, b, 0));
+            advance(5);
+        }
+        double expected = 100 - 3 * 12 * .45 * 1.2 - t.v(S20, "damage");
+        assertEquals(expected, b.hp(), 1e-8);
+        assertTrue(g.flights.blade(a));
+        advance(2);
+        assertEquals(expected - 12 * t.pct(G32, "ratio"), b.hp(), 1e-8);
     }
 
     @Test

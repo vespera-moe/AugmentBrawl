@@ -87,6 +87,39 @@ final class Settings {
         y.setComments(a.name(), List.of(a.grade.label + "  " + a.title + " · " + a.kind.label));
     }
 
+    // Only a catalog with the retired keys can be upgraded. Hosts can put the old numbers
+    // back later without the next reload rewriting their choices.
+    private static boolean migrateTanks(YamlConfiguration y) {
+        if (!y.contains("P01.attack") && !y.contains("G16.hp") && !y.contains("S15.lift"))
+            return false;
+        replaceDefault(y, Augment.S01, "hp", 14);
+        replaceDefault(y, Augment.S24, "shield", 9);
+        replaceDefault(y, Augment.S28, "reduction", 12);
+        replaceDefault(y, Augment.G01, "hp", 26);
+        replaceDefault(y, Augment.G18, "shield", 16);
+        replaceDefault(y, Augment.P01, "hp", 45);
+        if (y.contains("G16.hp")) {
+            replaceDefault(y, Augment.G16, "first", 3);
+            // One legacy rate covered both contributions. Split custom rates without
+            // overwriting explicit per-event overrides, then let readTuning validate them.
+            Object rate = y.get("G16.hp");
+            if (!(rate instanceof Number n))
+                throw new IllegalArgumentException("G16.hp 숫자가 필요합니다.");
+            if (n.doubleValue() != 1) {
+                if (!y.contains("G16.kill")) y.set("G16.kill", rate);
+                if (!y.contains("G16.assist")) y.set("G16.assist", rate);
+            }
+        }
+        return true;
+    }
+
+    private static void replaceDefault(
+            YamlConfiguration y, Augment card, String field, double old) {
+        String key = card + "." + field;
+        if (y.get(key) instanceof Number n && n.doubleValue() == old)
+            y.set(key, card.defaults.get(field));
+    }
+
     /** Merge the current schema after a validated read. Retain all compatible host overrides. */
     private static boolean upgradeCatalog(YamlConfiguration y) {
         boolean changed = false;
@@ -102,7 +135,9 @@ final class Settings {
             var retired =
                     switch (a) {
                         case S14 -> List.of("speed");
-                        case S15 -> List.of("height", "damage");
+                        case S15 -> List.of("height", "damage", "lift", "cd");
+                        case G16 -> List.of("hp");
+                        case P01 -> List.of("attack");
                         case P10 -> List.of("range");
                         default -> List.<String>of();
                     };
@@ -126,7 +161,9 @@ final class Settings {
             var notes = new ArrayList<>(y.getComments(id));
             for (int i = 0; i < notes.size(); i++) {
                 String line = notes.get(i);
-                if (line != null && line.startsWith(a.grade.label + "  " + a.title + " · ")) {
+                if (line != null
+                        && (line.startsWith(a.grade.label + "  " + a.title + " · ")
+                                || a == Augment.S15 && line.equals("실버  올려치기 · 기본 행동"))) {
                     String current = a.grade.label + "  " + a.title + " · " + a.kind.label;
                     if (!line.equals(current)) {
                         notes.set(i, current);
@@ -192,12 +229,15 @@ final class Settings {
         if (Files.notExists(cards)) LocalFiles.write(cards, catalogFile());
         Rules r = readRules(read(base));
         var catalog = read(cards);
+        boolean tanks = migrateTanks(catalog);
         boolean migrated = migrateG10(catalog);
         migrated |= upgradeCatalog(catalog);
         Tuning t = readTuning(catalog);
         r.check(t);
         if (migrated) {
-            Path backup = directory.resolve("augments-before-2.0.yml");
+            Path backup =
+                    directory.resolve(
+                            tanks ? "augments-before-tank.yml" : "augments-before-2.0.yml");
             if (Files.notExists(backup)) Files.copy(cards, backup);
             LocalFiles.write(cards, catalog.saveToString());
         }

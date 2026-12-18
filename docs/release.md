@@ -41,7 +41,7 @@ git verify-tag 1.8.4
 git push origin 1.8.4
 ```
 
-4. In [New release](https://github.com/vespera-moe/AugmentBrawl/releases/new) select the signed tag. Use only the numeric version for both title and tag, e.g. `1.8.4`. Include installation notes and optionally the icon and source ZIPs. Leave JAR upload to Actions.
+4. In [New release](https://github.com/vespera-moe/AugmentBrawl/releases/new) select the signed tag. Use only the numeric version for both title and tag, e.g. `1.8.4`. Open with a change players can try. Include an example using default values, upgrade steps, the four downloads, JAR SHA-256, pack SHA-1 and a link to the matching Korean notes. Attach the JAR’s detached signature, icon pack and source ZIP. Leave JAR upload to Actions.
 5. Publish with prerelease unchecked. Follow **Build and release** through build, attestation, upload, verification and deployment. Publication can precede deployment by several minutes.
 
 ## Verify a release
@@ -51,13 +51,13 @@ From 1.8.3 onward [GitHub Artifact Attestations](https://docs.github.com/en/acti
 Import the [public key](https://github.com/vespera-moe.gpg) after checking fingerprint `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`. Run these commands in a current clone with an authenticated [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). For later versions change both tag and filename.
 
 ```sh
-git fetch origin tag 2.0.1
-git verify-tag 2.0.1
-git verify-commit '2.0.1^{commit}'
-gh release download 2.0.1 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.1.jar'
-gh attestation verify AugmentBrawl-2.0.1.jar -R vespera-moe/AugmentBrawl \
+git fetch origin tag 2.0.3
+git verify-tag 2.0.3
+git verify-commit '2.0.3^{commit}'
+gh release download 2.0.3 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.3.jar'
+gh attestation verify AugmentBrawl-2.0.3.jar -R vespera-moe/AugmentBrawl \
   --signer-workflow vespera-moe/AugmentBrawl/.github/workflows/release.yml \
-  --source-ref refs/tags/2.0.1 --source-digest "$(git rev-parse '2.0.1^{commit}')" \
+  --source-ref refs/tags/2.0.3 --source-digest "$(git rev-parse '2.0.3^{commit}')" \
   --digest-alg sha256 --deny-self-hosted-runners
 ```
 

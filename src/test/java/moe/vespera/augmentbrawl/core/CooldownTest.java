@@ -30,7 +30,6 @@ class CooldownTest extends Fixture {
             match.t.set(id, "cd", 42.35);
             int now = 100;
             if (id == G28) match.a.honeyReady.put(match.b.id(), now + match.t.cd(id));
-            else if (id == S15) match.b.l.upperImmune = now + match.t.cd(id);
             else if (id == P10) match.a.rootReady.put(match.b.id(), now + match.t.cd(id));
             else assertTrue(match.a.trigger(id, now), id.name());
             var first = Cooldown.read(match.a, match.users, now + 1);
@@ -43,7 +42,7 @@ class CooldownTest extends Fixture {
             assertEquals(READY, Cooldown.read(match.a, match.users, now + 847).getLast().state());
             assertEquals(first, Cooldown.read(match.a, match.users, now + 1));
         }
-        assertEquals(48, count);
+        assertEquals(49, count);
     }
 
     @Test

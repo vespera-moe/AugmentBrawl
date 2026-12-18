@@ -155,6 +155,97 @@ class StorageTest {
     }
 
     @Test
+    void tankUpgradeBacksUpTheOldBalanceAndHonorsSubsequentOverrides() throws Exception {
+        var settings = new Settings(temp);
+        var file = temp.resolve("augments.yml");
+        var backup = temp.resolve("augments-before-tank.yml");
+        var earlier = temp.resolve("augments-before-2.0.yml");
+        Files.writeString(earlier, "keep");
+        String old =
+                """
+                S01:
+                  hp: 14
+                # 실버  올려치기 · 기본 행동
+                S15:
+                  enabled: false
+                  lift: 1.6
+                  cd: 5
+                S24:
+                  shield: 9
+                  cd: 13
+                S28:
+                  reduction: 12
+                G01:
+                  hp: 26
+                  penalty: 7
+                G16:
+                  first: 3
+                  hp: 1
+                G18:
+                  shield: 16
+                P01:
+                  hp: 45
+                  attack: 2
+                  penalty: 8
+                """;
+        String bad = old.replace("hp: 1\n", "hp: invalid\n");
+        Files.writeString(file, bad);
+        assertThrows(IllegalArgumentException.class, settings::reload);
+        assertFalse(Files.exists(backup));
+        assertEquals(bad, Files.readString(file));
+        Files.writeString(file, old);
+        settings.reload();
+        String upgraded = Files.readString(file);
+        assertEquals(old, Files.readString(backup));
+        assertEquals("keep", Files.readString(earlier));
+        assertFalse(upgraded.contains("올려치기"));
+        assertTrue(upgraded.contains("고지대 사냥꾼"));
+        var yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file.toFile());
+        for (String key : java.util.List.of("S15.lift", "S15.cd", "G16.hp", "P01.attack"))
+            assertFalse(yaml.contains(key), key);
+        var t = settings.tuning();
+        assertFalse(t.enabled(Augment.S15));
+        assertEquals(18, t.v(Augment.S01, "hp"));
+        assertEquals(20, t.v(Augment.S15, "bonus"));
+        assertEquals(12, t.v(Augment.S24, "shield"));
+        assertEquals(13, t.v(Augment.S24, "cd"));
+        assertEquals(16, t.v(Augment.S28, "reduction"));
+        assertEquals(34, t.v(Augment.G01, "hp"));
+        assertEquals(7, t.v(Augment.G01, "penalty"));
+        assertEquals(6, t.v(Augment.G16, "first"));
+        assertEquals(3, t.v(Augment.G16, "kill"));
+        assertEquals(2, t.v(Augment.G16, "assist"));
+        assertEquals(22, t.v(Augment.G18, "shield"));
+        assertEquals(57, t.v(Augment.P01, "hp"));
+        assertEquals(5, t.v(Augment.P01, "ratio"));
+        settings.reload();
+        assertEquals(upgraded, Files.readString(file));
+        yaml.set("S01.hp", 14);
+        yaml.set("G16.first", 3);
+        yaml.set("G16.assist", 1);
+        yaml.save(file.toFile());
+        settings.reload();
+        assertEquals(14, settings.tuning().v(Augment.S01, "hp"));
+        assertEquals(3, settings.tuning().v(Augment.G16, "first"));
+        assertEquals(1, settings.tuning().v(Augment.G16, "assist"));
+        assertEquals(old, Files.readString(backup));
+    }
+
+    @Test
+    void growthMigrationSplitsACustomContributionRateAndPreservesExplicitOverrides()
+            throws Exception {
+        var file = temp.resolve("augments.yml");
+        var settings = new Settings(temp);
+        Files.writeString(file, "G16:\n  first: 7\n  hp: 2.5\n  kill: 4\nP01:\n  hp: 70\n");
+        settings.reload();
+        var t = settings.tuning();
+        assertEquals(7, t.v(Augment.G16, "first"));
+        assertEquals(4, t.v(Augment.G16, "kill"));
+        assertEquals(2.5, t.v(Augment.G16, "assist"));
+        assertEquals(70, t.v(Augment.P01, "hp"));
+    }
+
+    @Test
     void wallSprintConfigMigratesOnceAndOnlyAfterValidation() throws Exception {
         var s = new Settings(temp);
         var cards = temp.resolve("augments.yml");

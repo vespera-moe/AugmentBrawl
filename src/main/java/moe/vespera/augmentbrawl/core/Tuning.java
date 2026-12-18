@@ -37,7 +37,8 @@ public final class Tuning {
                     case "cd", "duration", "time", "delay", "window", "wait", "charge" -> 600;
                     case "interval" -> 60;
                     case "jumps" -> 12;
-                    case "radius", "distance", "range", "lift", "push", "boost", "reach" -> 32;
+                    case "radius", "distance", "range", "lift", "push", "boost", "reach", "gap" ->
+                            32;
                     case "capacity", "refund" -> 16;
                     case "arrows" -> 45;
                     default -> 1000;
@@ -47,6 +48,7 @@ public final class Tuning {
                     case "interval", "time", "duration", "window", "wait", "charge", "threshold" ->
                             .05;
                     case "hits", "jumps", "capacity", "refund" -> 1;
+                    case "gap" -> .05;
                     case "scale" -> 65;
                     case "arrows" -> 3;
                     case "delay" -> a == Augment.G31 ? .05 : 0;

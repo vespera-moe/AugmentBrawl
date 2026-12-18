@@ -35,7 +35,7 @@ class FeedbackTest extends Fixture {
         give(a, S05, G03);
         var picks = a.loadout.list();
         double max = a.maxHealth();
-        assertEquals(List.of("최대 체력 100 → 114"), Readout.preview(a, S01));
+        assertEquals(List.of("최대 체력 100 → 118"), Readout.preview(a, S01));
         assertTrue(Readout.preview(a, P03).stream().anyMatch(line -> line.contains("→ 100%")));
         assertTrue(Readout.preview(a, P34).contains("몸집 100% → 75%"));
         assertEquals(picks, a.loadout.list());
@@ -213,10 +213,10 @@ class FeedbackTest extends Fixture {
         give(a, G16);
         hit(a, b, 20);
         hit(c, b, 110);
-        assertEquals(103, a.maxHealth());
+        assertEquals(106, a.maxHealth());
         b.spawn(b.pos(), g.now, false);
         hit(a, b, 110);
-        assertEquals(104, a.maxHealth());
+        assertEquals(109, a.maxHealth());
         g.close();
         g =
                 new Battle(
@@ -230,7 +230,7 @@ class FeedbackTest extends Fixture {
                         false,
                         5);
         hit(a, b, 110);
-        assertEquals(107, a.maxHealth());
+        assertEquals(115, a.maxHealth());
         g.close();
         g =
                 new Battle(
@@ -244,6 +244,6 @@ class FeedbackTest extends Fixture {
                         false,
                         8);
         hit(a, b, 110);
-        assertEquals(107, a.maxHealth());
+        assertEquals(115, a.maxHealth());
     }
 }

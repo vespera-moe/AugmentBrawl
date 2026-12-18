@@ -527,6 +527,9 @@ final class Menus implements Listener {
 
     private void ownedCard(Screen s, Player p, Fighter f, Augment a, List<Cooldown> timers) {
         var details = CooldownHud.details(a, timers);
+        if (a == Augment.G16)
+            details.add(txt("나이테 " + f.trees() + "회  ·  최대 체력 +" + decimal(f.ringHealth()), MINT));
+        if (a == Augment.P01) details.add(txt("강타 추가 피해 +" + decimal(f.giantDamage()), MINT));
         if ((a == Augment.G05 || a == Augment.P05 || a == Augment.P24)
                 && f.has(Augment.G05)
                 && f.has(Augment.P05)

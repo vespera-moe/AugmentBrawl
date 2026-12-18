@@ -33,8 +33,6 @@ public final class Motion {
             g.arena.velocity(f, v, REPLACE);
             g.arena.cue(JUMP, f.pos());
         } else {
-            l.jumpFrom = g.now;
-            l.lifted = false;
             double boost = f.has(S11) && l.sprintRun >= t.v(S11, "sprint") ? t.v(S11, "boost") : 0;
             if (l.stepUntil > g.now) {
                 boost = Math.max(boost, t.v(S14, "boost"));
@@ -52,7 +50,6 @@ public final class Motion {
         int now = g.now;
         var l = f.l;
         double moved = f.pos().horizontal().distance(l.prev.horizontal());
-        l.rising = !f.grounded && f.pos().y() > l.prev.y() + .005 && now - l.jumpFrom <= 8;
         if (f.has(S06)) {
             l.planted = f.grounded && moved < .015 && f.move.length() < .05 ? l.planted + 1 : 0;
             if (l.planted == t.ticks(S06, "charge") && f.ready(S06, now))

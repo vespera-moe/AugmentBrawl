@@ -69,7 +69,8 @@ final class Effects {
             if (player != null) audience.only(player, v -> signal(v, id, p));
             return;
         }
-        audience.near(id == G34 || id == G31 ? owner : null, p, 22, v -> signal(v, id, p));
+        audience.near(
+                id == G34 || id == G31 || id == S15 ? owner : null, p, 22, v -> signal(v, id, p));
     }
 
     void slashes(Vec p, int marks) {
@@ -119,24 +120,26 @@ final class Effects {
                 v.sound(p, "block.note_block.chime", .17f, 1.5f, 16, false);
             }
             case S15 -> {
-                for (int i = 0; i < (v.simple() ? 2 : 5); i++) {
-                    var edge = p.add(radial(i * TAU / 5, .43));
-                    v.streak(edge, edge.up(1.55), AMBER.getColor(), 5);
+                var plane = Plane.facing(p.minus(v.position()).horizontal());
+                for (int side : new int[] {-1, 1}) {
+                    Vec edge = p.add(plane.offset(side * .72, .14));
+                    v.dot(edge, SUN, false);
+                    if (!v.simple()) v.streak(edge, p.up(.68), SUN.getColor(), 4);
                 }
-                burst(
-                        v,
-                        p.up(.22),
-                        Particle.SMALL_GUST,
-                        2,
-                        "entity.wind_charge.wind_burst",
-                        .48f,
-                        1.47f);
+                v.sound(p, "block.note_block.pling", .29f, 1.7f, 7, false);
             }
             case S24, P17 -> {
                 v.chips(p, Material.PRISMARINE, 10, .33, .47);
                 v.sound(p, "block.amethyst_block.break", .38f, 1.3f, 8, false);
             }
             case S28 -> v.chips(p, Material.WHITE_WOOL, 9, .29, .24);
+            case G01 -> {
+                v.chips(p, Material.OAK_LOG, 14, .42, .44);
+                rays(v, p.up(-.69), 6, .83, .56, .5, BLOOM, 5);
+                v.particles(p, Particle.HAPPY_VILLAGER, 4, .28, .02, false);
+                v.sound(p, "item.axe.strip", .65f, 1.15f, 5, false);
+            }
+            case G16 -> v.sound(p, "entity.experience_orb.pickup", .29f, 1.44f, 5, false);
             case G19 -> {
                 v.particles(p, Particle.WAX_ON, 8, .25, .12, false);
                 v.sound(p, "entity.bee.pollinate", .57f, 1.68f, 4, false);
@@ -166,6 +169,12 @@ final class Effects {
                     v.dot(p.add(plane.polar(angle, .28)), Math.abs(j) == 3 ? LIGHT : ARCANE, false);
                 }
                 v.dot(p.add(plane.offset(-.13, 0)), VIOLET, false);
+            }
+            case P01 -> {
+                converge(v, p, .53, LIGHT);
+                v.chips(p, Material.IRON_BLOCK, 8, .12, .15);
+                v.dot(p, SUN, false);
+                v.sound(p, "item.armor.equip_iron", .35f, 1.3f, 8, false);
             }
             case P04 ->
                     burst(v, p.up(.21), Particle.SMALL_GUST, 3, "entity.breeze.jump", .35f, 1.75f);
@@ -763,7 +772,8 @@ final class Effects {
             case BREAK -> wave(p, 1.28, .1, ICE);
             case SHATTER -> wave(shooter, p, 1.44, .24, LIGHT);
             case ORE -> wave(p.up(-.44), .98, 2.1, AURORA);
-            case GROW -> wave(p.up(-.44), .95, 1.98, BLOOM);
+            case GROW -> wave(p.up(-.44), 1.38, .03, BLOOM);
+            case GIANT_STRIKE -> wave(p, 1.18, .08, LIGHT);
             case CHIME -> wave(p, 1.58, .36, AMBER);
             case ARROW_TURN -> wave(shooter, p, .85, .21, ARCANE);
             case ICE_WALL -> wave(p, .97, 2.47, AURORA);
@@ -891,8 +901,14 @@ final class Effects {
                 rays(v, p, 9, 1.11, .22, .1, AMBER, 6);
                 burst(v, p, Particle.GLOW, 7, "block.bell.use", .39f, 1.85f);
             }
+            case GIANT_STRIKE -> {
+                v.chips(p, Material.IRON_BLOCK, 14, .36, .38);
+                burst(v, p, Particle.SMALL_GUST, 3, "entity.iron_golem.attack", .59f, .91f);
+            }
             case GROW -> {
-                v.chips(p, Material.OAK_LEAVES, 16, .51, .63);
+                circle(v, p.up(-.44), .42, 8, AMBER, false);
+                if (!v.simple()) circle(v, p.up(-.44), .87, 14, BLOOM, false);
+                v.chips(p, Material.OAK_LEAVES, 10, .51, .63);
                 if (!v.simple())
                     v.particles(p.up(1), Particle.CHERRY_LEAVES, 11, .61, .24, .045, false);
                 burst(
