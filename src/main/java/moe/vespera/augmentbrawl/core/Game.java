@@ -136,9 +136,9 @@ public final class Game {
     public void leave(UUID id) {
         Fighter f = roster.get(id);
         if (f != null) {
-            if (f.l.fairy != null) {
-                arena.hide(f.l.fairyKey);
-                f.l.fairy = null;
+            if (f.life.fairy != null) {
+                arena.hide(f.life.fairyKey);
+                f.life.fairy = null;
             }
             f.present = false;
             drafts.remove(id);
@@ -201,7 +201,7 @@ public final class Game {
     private void newRound() {
         round++;
         slot = 0;
-        for (Fighter f : players()) f.newRound(false, true);
+        for (Fighter f : players()) f.startRound(false);
         nextChoice();
     }
 
@@ -274,7 +274,7 @@ public final class Game {
             for (UUID id : lastAlive) tied.add(player(id).team());
             if (rules.get(TIE) == 2 && !tied.isEmpty()) {
                 Map<Integer, Integer> kills = new HashMap<>();
-                for (Fighter f : players()) kills.merge(f.team(), f.kills, Integer::sum);
+                for (Fighter f : players()) kills.merge(f.team(), f.kills(), Integer::sum);
                 int best = tied.stream().mapToInt(kills::get).max().orElse(0);
                 tied.removeIf(team -> kills.get(team) != best);
             }
@@ -319,12 +319,12 @@ public final class Game {
         double prev = f.maxHealth();
         if (!f.loadout.add(a)) return false;
         if (f.alive()) {
-            f.l.hp += f.maxHealth() - prev;
+            f.life.hp += f.maxHealth() - prev;
             if (a == Augment.S01) f.feedback().highlight(now, f.maxHealth() - prev);
-            f.l.jumps = f.maxJumps();
+            f.life.jumps = f.maxJumps();
             if (a == Augment.S26) {
-                f.l.snow = f.snowCap();
-                f.l.snowAt = 0;
+                f.life.snow = f.snowCap();
+                f.life.snowAt = 0;
             }
         }
         return true;

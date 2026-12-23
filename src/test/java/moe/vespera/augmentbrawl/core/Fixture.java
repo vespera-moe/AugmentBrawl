@@ -137,9 +137,9 @@ class Fixture implements Arena {
 
     void give(Fighter f, Augment... ids) {
         for (var id : ids) if (!f.loadout.add(id)) throw new IllegalArgumentException(id.name());
-        f.l.hp = f.maxHealth();
-        f.l.jumps = f.maxJumps();
-        f.l.snow = f.snowCap();
+        f.life.hp = f.maxHealth();
+        f.life.jumps = f.maxJumps();
+        f.life.snow = f.snowCap();
     }
 
     void advance(int ticks) {

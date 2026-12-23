@@ -61,12 +61,14 @@ public final class Combat {
 
     private final Battle g;
     private final Tuning t;
+    private final WeaponHits weapons;
     private final Defenses defense;
     private final OnHit effects;
 
     Combat(Battle g) {
         this.g = g;
         t = g.t;
+        weapons = new WeaponHits(g);
         defense = new Defenses(g, this);
         effects = new OnHit(g, this);
     }
@@ -86,16 +88,16 @@ public final class Combat {
         int mode = g.rules.get(IMMUNITY);
         int duration = mode == 2 ? 0 : g.rules.get(HIT_TICKS);
         UUID id = mode == 1 ? GLOBAL : from.id();
-        if (to.l.immune.getOrDefault(id, 0) > g.now) return false;
+        if (to.life.immune.getOrDefault(id, 0) > g.now) return false;
         if (sword && from.has(P24)) {
-            var old = to.l.fast.get(from.id());
+            var old = to.life.fast.get(from.id());
             if (old != null && old.readyAt() > g.now) return false;
             // Credit the rounding fraction only on the first legal tick. Waiting never banks hits.
             double start = old != null && old.readyAt() == g.now ? old.deadline() : g.now;
-            to.l.fast.put(
-                    from.id(), new Fighter.SwordLock(g.now, start + from.fastIntervalTicks()));
+            to.life.fast.put(
+                    from.id(), new Life.SwordLock(g.now, start + from.fastIntervalTicks()));
         }
-        if (duration > 0) to.l.immune.put(id, g.now + duration);
+        if (duration > 0) to.life.immune.put(id, g.now + duration);
         return true;
     }
 
@@ -115,14 +117,14 @@ public final class Combat {
                 || Math.floor(first.z()) != Math.floor(block.z())
                 || !g.arena.breach(block)) return false;
         f.trigger(S02, g.now);
-        f.l.smashUntil = g.now + 2;
-        f.l.safe = 0;
+        f.life.smashUntil = g.now + 2;
+        f.life.safe = 0;
         return true;
     }
 
     /** Block and entity interactions precede the arm animation, even if damage was denied. */
     public void swordContact(Fighter from) {
-        from.l.contactTick = g.now;
+        from.life.contactTick = g.now;
     }
 
     /** Charge is the fraction of vanilla sword cooldown elapsed, sampled before the swing. */
@@ -130,7 +132,7 @@ public final class Combat {
         if (!from.alive() || from.sleeping(g.now)) return false;
         swordContact(from);
         if (from.ally(to)) return false;
-        from.l.safe = 0;
+        from.life.safe = 0;
         double distance = from.pos().distance(to.pos());
         if (!Double.isFinite(charge) || (charge <= 0 && !from.has(P24))) return false;
         if (distance > from.reach() + .95 || !acceptDirect(from, to, true)) return false;
@@ -199,154 +201,8 @@ public final class Combat {
     }
 
     private void direct(Fighter f, Fighter e, Hit h, double base, Volley shot, boolean full) {
-        boolean sword = h.melee();
-        boolean first = shot == null || shot.counted.add(e.id());
-        var l = f.l;
-        int now = g.now;
-        double factor;
-        if (first) {
-            boolean rolled = g.random.nextDouble() < f.crit();
-            boolean fourth = f.has(G23) && ++l.every4 % 4 == 0;
-            factor =
-                    rolled || fourth
-                            ? f.critFactor() + (rolled && fourth ? t.v(G23, "critBonus") : 0)
-                            : 1;
-            if (shot != null) shot.crit.put(e.id(), factor);
-        } else factor = shot.crit.getOrDefault(e.id(), 1.0);
-        if (sword && f.has(P05) && f.pos().distance(e.pos()) > t.v(P05, "distance")) {
-            base *= 1 + t.pct(P05, "bonus");
-            g.arena.cue(COMBO, e.pos().up(1.1));
-        }
-        // Compare feet, never the arrow origin at eye height. Keep the bonus on the direct
-        // weapon component so on-hit damage and explosions do not gain a second multiplier.
-        double feetY = sword ? h.origin().y() : shot.releaseY;
-        if (f.has(S15) && e.pos().y() - feetY >= t.v(S15, "gap")) {
-            base *= 1 + t.pct(S15, "bonus");
-            if (first) g.arena.signal(f, S15, e.pos().up(e.bodyHeight() * .65));
-        }
-        double amount = base * factor;
-        if (first) {
-            if (f.has(S17)
-                    && l.comboType == (sword ? 2 : 1)
-                    && now - l.lastSwap <= t.ticks(S17, "window")) {
-                amount += t.v(S17, "damage");
-                g.arena.cue(COMBO, e.pos().up(1));
-            }
-            l.comboType = sword ? 1 : 2;
-            l.lastSwap = now;
-            if (f.has(S20)) {
-                Deque<Integer> hits = l.third.computeIfAbsent(e.id(), k -> new ArrayDeque<>());
-                hits.addLast(now);
-                while (!hits.isEmpty() && now - hits.getFirst() > t.ticks(S20, "window"))
-                    hits.removeFirst();
-                if (hits.size() >= t.count(S20, "hits")) {
-                    amount += t.v(S20, "damage");
-                    g.arena.cue(CHIME, e.pos().up(1));
-                    hits.clear();
-                }
-            }
-            if (f.has(S18) && l.firstSnow) {
-                l.firstSnow = false;
-                slow(f, e, S18);
-            }
-            if (f.has(P28) && l.echoExpire > now) {
-                if (l.saved > 0) {
-                    g.arena.link(P28, f.pos().up(1), e.pos().up(1));
-                    g.arena.cue(RELEASE, e.pos().up(1));
-                }
-                amount += l.saved;
-                l.saved = 0;
-            }
-            if (f.has(P21) && ++f.oreHits >= t.count(P21, "hits")) {
-                f.oreHits = 0;
-                f.ore++;
-                g.arena.cue(ORE, f.pos().up(.55));
-            }
-            if (f.has(P23) && ++l.twilightHits % 3 == 0 && f.trigger(P23, now))
-                g.fields.zone(f, P23, e.pos(), h.path.child(f, P23));
-        }
-        if (sword) {
-            if (f.has(G11) && l.aimUntil > now && f.trigger(G11, now)) {
-                amount += t.v(G11, "damage");
-                l.aimUntil = 0;
-                slow(f, e, G11);
-            }
-            if (f.has(G13)
-                    && (f.has(P24) ? ++l.shieldHits >= t.count(G13, "hits") : full)
-                    && f.trigger(G13, now)) {
-                l.shieldHits = 0;
-                g.arena.ring(G13, f.pos(), t.v(G13, "radius"));
-                g.in(
-                        f.pos(),
-                        t.v(G13, "radius"),
-                        other -> {
-                            if (f.ally(other))
-                                shield(f, other, G13, t.v(G13, "shield"), t.ticks(G13, "time"));
-                        });
-            }
-        } else if (shot != null) {
-            if (shot.airborne && !shot.raised && f.trigger(G12, now)) {
-                shot.raised = true;
-                g.arena.cue(JUMP, f.pos());
-                amount += t.v(G12, "damage");
-                g.arena.velocity(
-                        f, new Vec(0, .42 * Math.sqrt(t.v(G12, "lift")), 0), Arena.Motion.VERTICAL);
-            }
-            if (f.has(G15) && consume(e.l.arrowMarks, f.id())) {
-                amount += t.v(G15, "damage");
-                g.arena.cue(ICY, e.pos().up(1));
-                f.l.snow = Math.min(f.snowCap(), f.l.snow + t.count(G15, "refund"));
-                if (f.l.snow >= f.snowCap()) f.l.snowAt = 0;
-            }
-            if (f.has(S27)) g.arena.mark(f, e, t.ticks(S27, "time"));
-            if (!shot.ricochetChecked && f.has(G24)) {
-                shot.ricochetChecked = true;
-                if (++l.arrowHits % 2 == 0) {
-                    Fighter other = g.nearestEnemy(f, e.pos(), t.v(G24, "radius"), Set.of(e.id()));
-                    if (other == null) {
-                        amount += t.v(G24, "damage");
-                        g.arena.cue(COMBO, e.pos().up(1));
-                    } else {
-                        double bounce = amount * t.pct(G24, "ratio");
-                        Vec start = e.pos();
-                        g.react(
-                                () ->
-                                        impact(
-                                                f,
-                                                other,
-                                                new Hit(
-                                                        Type.PROJECTILE,
-                                                        G24,
-                                                        h.path.child(f, G24),
-                                                        start),
-                                                bounce,
-                                                false));
-                    }
-                }
-            }
-        }
-        if (sword) {
-            g.skills.sword(f, e, h.path(), amount);
-            // Keep Giant's Heart out of the copy made for P09 and the critical-hit multiplier.
-            if (f.grounded
-                    && f.ready(P01, now)
-                    && (f.has(P24) ? ++l.giantHits >= t.count(P01, "hits") : full)) {
-                f.trigger(P01, now);
-                l.giantHits = 0;
-                l.giantShown = false;
-                amount += f.giantDamage();
-                g.arena.cue(GIANT_STRIKE, e.pos().up(.18));
-            }
-            if (full && f.has(S02)) g.arena.signal(f, S02, e.pos().up(e.bodyHeight() * .45));
-        }
-        if (shot != null && shot.sleep && !shot.slept && h.skill() != P11 && f.ready(G34, now))
-            shot.slept = g.skills.drowsy(f, e);
-        impact(f, e, h, amount, factor > 1);
-    }
-
-    private boolean consume(Map<UUID, Integer> marks, UUID id) {
-        Integer until = marks.remove(id);
-        return until != null && until >= g.now;
+        var damage = weapons.resolve(f, e, h, base, shot, full);
+        impact(f, e, h, damage.amount(), damage.critical());
     }
 
     public void effect(
@@ -394,100 +250,103 @@ public final class Combat {
         int now = g.now;
         if (!e.alive() || e.protectedFromHits(now) || amount <= 0 || f != null && !valid(f, e))
             return;
-        var l = e.l;
-        double oldHp = l.hp;
+        double oldHp = e.hp();
         if (f != null) {
             enterFight(f);
             enterFight(e);
             amount *= 1 + f.add(P02, "bonus") / 100;
             amount *= 1 + e.add(P02, "taken") / 100;
         }
-        boolean hadBarrier = !l.shields.isEmpty();
+        boolean hadBarrier = !e.life.shields.isEmpty();
         double post = f == null ? amount : defense.reduce(f, e, h, amount);
         if (post <= 0) return;
         g.skills.wake(e);
         double absorbed = defense.absorb(e, h.path, post);
-        double lost = Math.min(l.hp, Math.max(0, post - absorbed));
-        l.hp = Math.max(0, l.hp - lost);
-        if (lost > 0) {
-            l.lastHealthLoss = now;
-            l.haste.remove(G10);
-        }
-        e.received += lost;
-        if (f != null) {
-            f.dealt += lost;
-            if (lost > 0) f.feedback().add(now, crit ? "치명타" : "피해", lost);
-            if (h.skill != null) f.bySkill.merge(h.skill, lost, Double::sum);
-            if (lost > 0) {
-                Deque<Fighter.Sample> hits =
-                        l.damage.computeIfAbsent(f.id(), k -> new ArrayDeque<>());
-                hits.addLast(new Fighter.Sample(now, lost));
-                trim(hits, 100);
-            }
-        }
-        g.arena.hit(f, e, h, absorbed, lost, crit);
-        var cue = crit ? CRITICAL : HIT;
-        Vec contact = e.pos().up(1.15);
-        if (h.projectile() && f != null && !h.path().contains(f, P16))
-            g.arena.shotCue(f, cue, contact);
-        else g.arena.cue(cue, contact);
-        boolean fatal = l.hp <= 1e-7;
-        if (fatal) {
-            if (e.has(P14) && !e.phoenix) {
-                e.phoenix = true;
-                l.hp = Math.max(.01, e.maxHealth() * t.pct(P14, "hp"));
-                l.phoenixSafe = now + t.ticks(P14, "time");
-                g.arena.cue(PHOENIX, e.pos().up(.9));
-                g.arena.message(e.name() + " · 불사조로 생존!");
-            } else g.death(e, f);
-        }
+        double lost = e.life.loseHealth(post - absorbed, now);
+        creditDamage(f, e, h, lost, crit);
+        showImpact(f, e, h, absorbed, lost, crit);
+
+        // Observers see the hit before survival or death. Resolve both before reactions.
+        if (e.hp() <= 1e-7) fatalHit(f, e);
         if (f == null) return;
-        if (f.alive()) {
-            if (h.melee() && f.has(S13) && consume(l.swordMarks, f.id())) {
-                g.arena.cue(ICY, e.pos().up(.8));
-                healFrom(f, f, t.v(S13, "heal"), h.path.child(f, S13), S13, e.pos().up(.85));
-            }
-            if (h.melee() && f.has(P18))
-                healFrom(f, f, t.v(P18, "heal"), h.path, P18, e.pos().up(.88));
-            if (h.type == Type.SWORD && e.alive()) {
-                Vec direction =
-                        push(
-                                f,
-                                e,
-                                f.pos(),
-                                (f.sprinting ? 1.75 : 1.1) * (1 + f.add(G07, "bonus") / 100));
-                g.skills.trackWall(f, e, direction, h.path());
-                g.skills.struck(f, e, h.path());
-            } else if (h.type == Type.ECHO && e.alive())
-                push(f, e, h.origin(), 1.1 * (1 + f.add(G07, "bonus") / 100));
-            if (h.type == Type.ARROW && e.alive()) push(f, e, h.origin, .72);
-            if (lost > 0 && f.vamp() > 0) {
-                double before = f.hp();
-                healFrom(f, f, lost * f.vamp(), h.path, f.has(P06) ? P06 : S09, e.pos().up(1));
-                f.feedback().add(now, "흡혈", f.hp() - before);
-            }
-            effects.attack(f, e, h, oldHp, lost);
-        }
+        if (f.alive()) afterAttack(f, e, h, oldHp, lost);
         if (e.alive()) {
             defense.after(e, absorbed + lost, hadBarrier, h.path);
             effects.defend(f, e, h, lost, oldHp);
         }
     }
 
-    private void enterFight(Fighter p) {
-        if (!p.alive()) return;
-        var l = p.l;
-        if (!l.engaged && p.has(P17) && p.shield() <= 0 && p.bellReady <= g.now) {
-            p.bellReady = g.now + t.cd(P17);
-            shield(p, p, P17, t.v(P17, "shield"), t.ticks(P17, "time"));
-        }
-        l.engaged = true;
-        l.regenStarted = false;
-        l.hibernateUsed = false;
-        l.lastFight = g.now;
+    private void creditDamage(Fighter f, Fighter e, Hit h, double lost, boolean crit) {
+        e.progress.received += lost;
+        if (f == null) return;
+        f.progress.creditDamage(h.skill, lost);
+        if (lost <= 0) return;
+        f.feedback().add(g.now, crit ? "치명타" : "피해", lost);
+        Deque<Life.Sample> hits = e.life.damage.computeIfAbsent(f.id(), k -> new ArrayDeque<>());
+        hits.addLast(new Life.Sample(g.now, lost));
+        trim(hits, 100);
     }
 
-    void trim(Deque<Fighter.Sample> hits, int ticks) {
+    private void showImpact(
+            Fighter f, Fighter e, Hit h, double absorbed, double lost, boolean crit) {
+        g.arena.hit(f, e, h, absorbed, lost, crit);
+        var cue = crit ? CRITICAL : HIT;
+        Vec contact = e.pos().up(1.15);
+        if (h.projectile() && f != null && !h.path().contains(f, P16))
+            g.arena.shotCue(f, cue, contact);
+        else g.arena.cue(cue, contact);
+    }
+
+    private void fatalHit(Fighter f, Fighter e) {
+        if (e.has(P14) && !e.round.phoenixSpent) {
+            e.round.phoenixSpent = true;
+            e.life.hp = Math.max(.01, e.maxHealth() * t.pct(P14, "hp"));
+            e.life.phoenixSafe = g.now + t.ticks(P14, "time");
+            g.arena.cue(PHOENIX, e.pos().up(.9));
+            g.arena.message(e.name() + " · 불사조로 생존!");
+        } else g.death(e, f);
+    }
+
+    private void afterAttack(Fighter f, Fighter e, Hit h, double oldHp, double lost) {
+        if (h.melee() && f.has(S13) && e.life.consumeSwordMark(f.id(), g.now)) {
+            g.arena.cue(ICY, e.pos().up(.8));
+            healFrom(f, f, t.v(S13, "heal"), h.path.child(f, S13), S13, e.pos().up(.85));
+        }
+        if (h.melee() && f.has(P18)) healFrom(f, f, t.v(P18, "heal"), h.path, P18, e.pos().up(.88));
+        if (h.type == Type.SWORD && e.alive()) {
+            Vec direction =
+                    push(
+                            f,
+                            e,
+                            f.pos(),
+                            (f.sprinting ? 1.75 : 1.1) * (1 + f.add(G07, "bonus") / 100));
+            g.skills.trackWall(f, e, direction, h.path());
+            g.skills.struck(f, e, h.path());
+        } else if (h.type == Type.ECHO && e.alive())
+            push(f, e, h.origin(), 1.1 * (1 + f.add(G07, "bonus") / 100));
+        if (h.type == Type.ARROW && e.alive()) push(f, e, h.origin, .72);
+        if (lost > 0 && f.vamp() > 0) {
+            double before = f.hp();
+            healFrom(f, f, lost * f.vamp(), h.path, f.has(P06) ? P06 : S09, e.pos().up(1));
+            f.feedback().add(g.now, "흡혈", f.hp() - before);
+        }
+        effects.attack(f, e, h, oldHp, lost);
+    }
+
+    private void enterFight(Fighter p) {
+        if (!p.alive()) return;
+        var life = p.life;
+        if (!life.engaged && p.has(P17) && p.shield() <= 0 && p.round.bellShieldReadyAt <= g.now) {
+            p.round.bellShieldReadyAt = g.now + t.cd(P17);
+            shield(p, p, P17, t.v(P17, "shield"), t.ticks(P17, "time"));
+        }
+        life.engaged = true;
+        life.regenStarted = false;
+        life.hibernateUsed = false;
+        life.lastFight = g.now;
+    }
+
+    void trim(Deque<Life.Sample> hits, int ticks) {
         while (!hits.isEmpty() && g.now - hits.getFirst().tick() > ticks) hits.removeFirst();
     }
 
@@ -512,34 +371,35 @@ public final class Combat {
 
     void slow(Fighter source, Fighter victim, double reduction, int duration) {
         if (!valid(source, victim)) return;
-        var l = victim.l;
+        var life = victim.life;
         if (victim.has(P04)) {
             duration = Math.max(1, duration / 2);
-            l.windBreak = true;
+            life.windBreak = true;
         }
-        if (l.slowUntil <= g.now || reduction >= l.slow) {
-            if (l.slowUntil <= g.now || reduction > l.slow) g.arena.cue(SLOW, victim.pos().up(.2));
-            l.slow = reduction;
-            l.slowUntil = g.now + duration;
+        if (life.slowUntil <= g.now || reduction >= life.slow) {
+            if (life.slowUntil <= g.now || reduction > life.slow)
+                g.arena.cue(SLOW, victim.pos().up(.2));
+            life.slow = reduction;
+            life.slowUntil = g.now + duration;
         }
         cc(source, victim);
     }
 
     void cc(Fighter source, Fighter victim) {
-        victim.l.control.put(source.id(), g.now);
+        victim.life.control.put(source.id(), g.now);
     }
 
     Vec push(Fighter source, Fighter target, Vec away, double blocks) {
         if (!valid(source, target)) return Vec.ZERO;
-        target.l.wall = null;
+        target.life.wall = null;
         Vec direction = target.pos().minus(away).horizontal().unit();
         if (direction.length() < .01) direction = source.aim().horizontal().unit();
         double multiplier = 1 - target.add(S06, "resist") / 100;
         if (target.grounded
-                && target.l.planted >= t.ticks(S06, "charge")
+                && target.life.planted >= t.ticks(S06, "charge")
                 && target.trigger(S06, g.now)) {
             multiplier = 1 - t.pct(S06, "brace");
-            target.l.planted = 0;
+            target.life.planted = 0;
             g.arena.signal(target, S06, target.pos());
             target.feedback().notice(g.now, "발 디딤", 14);
         }
@@ -551,8 +411,8 @@ public final class Combat {
     }
 
     void tick(Fighter f) {
-        if (f.l.windBreak && f.l.slowUntil <= g.now) {
-            f.l.windBreak = false;
+        if (f.life.windBreak && f.life.slowUntil <= g.now) {
+            f.life.windBreak = false;
             g.arena.signal(f, P04, f.pos());
             f.feedback().notice(g.now, "둔화 해제", 12);
         }

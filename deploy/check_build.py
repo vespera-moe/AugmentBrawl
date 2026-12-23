@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 import re
 import sys
-from zipfile import ZipFile
 
 from deploy.receiver import VERSION, digest, pack_hash, require, unpack
 
@@ -30,26 +29,6 @@ def check_build(root, event):
     jar = jars[0].read_bytes()
     pack = unpack(jar, version, allow_legacy=False)
     require(pack == (dists / f"AugmentBrawl-Icons-{version}.zip").read_bytes(), "Pack mismatch.")
-    with ZipFile(dists / f"AugmentBrawl-Source-{version}.zip") as source:
-        for name in (
-            "gradlew",
-            "gradle/wrapper/gradle-wrapper.jar",
-            "build.gradle",
-            "src/main/resources/plugin.yml",
-            "tools/Reference.java",
-            "tools/reference-en.txt",
-            "README.md",
-            "README.ko.md",
-            "docs/ko/README.md",
-            "docs/ko/reference.md",
-            "docs/README.md",
-            "docs/reference.md",
-            "docs/patches.md",
-        ):
-            require(
-                source.read("AugmentBrawl/" + name) == (root / name).read_bytes(),
-                "Source mismatch.",
-            )
     check_release(event, version)
     print("AugmentBrawl", version, "JAR SHA-256", digest(jar))
     print("Resource pack SHA-1", pack_hash(pack))

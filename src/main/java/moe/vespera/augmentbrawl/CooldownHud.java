@@ -115,6 +115,57 @@ final class CooldownHud {
         return width;
     }
 
+    // The six-timer fallback has room for up to three Korean syllables per name.
+    static String timerName(Cooldown timer, boolean compact) {
+        if (timer.part() == Cooldown.Part.SHIELD) return compact ? "종방패" : "종 보호막";
+        if (timer.part() == Cooldown.Part.BURST) return compact ? "종폭발" : "종 폭발";
+        Augment a = timer.augment();
+        if (!compact) return a.title;
+        return switch (a) {
+            case S06 -> "밑창";
+            case S08 -> "숨";
+            case S16 -> "발구름";
+            case S19 -> "식량";
+            case S21 -> "저금통";
+            case S23 -> "한숟갈";
+            case S24 -> "호두";
+            case S25 -> "요정";
+            case S26 -> "주머니";
+            case G01 -> "참나무";
+            case G09 -> "배달";
+            case G11 -> "자세";
+            case G12 -> "저격";
+            case G13 -> "종소리";
+            case G17 -> "낙뢰";
+            case G18 -> "단추";
+            case G20 -> "북소리";
+            case G21 -> "우물";
+            case G26 -> "조개";
+            case G28 -> "벌꿀";
+            case G29 -> "진주";
+            case G30 -> "얼음";
+            case G32 -> "마법";
+            case P01 -> "거인";
+            case P08 -> "유성";
+            case P09 -> "잔상";
+            case P10 -> "골목";
+            case P13 -> "눈길";
+            case P15 -> "번개";
+            case P16 -> "눈사람";
+            case P18 -> "홍수";
+            case P19 -> "가시";
+            case P22 -> "늑대";
+            case P24 -> "태엽";
+            case P27 -> "안전모";
+            case P29 -> "어제";
+            case P30 -> "일식";
+            case P32 -> "폭죽";
+            case P33 -> "돌파";
+            case P35 -> "발도";
+            default -> a.commandName();
+        };
+    }
+
     private void textBar(Player p, List<Cooldown> timers, int now) {
         int size = timers.size() <= 3 ? 3 : 6;
         int pages = Math.ceilDiv(timers.size(), size);
@@ -126,9 +177,7 @@ final class CooldownHud {
             var timer = timers.get(i);
             boolean available = timer.state() == Cooldown.State.READY;
             if (available) ready++;
-            String name = size == 3 ? timer.augment().title : timer.augment().name();
-            if (timer.part() == Cooldown.Part.SHIELD) name = size == 3 ? "종 보호막" : "P17①";
-            if (timer.part() == Cooldown.Part.BURST) name = size == 3 ? "종 폭발" : "P17②";
+            String name = timerName(timer, size == 6);
             String value =
                     switch (timer.state()) {
                         case READY -> "✓";

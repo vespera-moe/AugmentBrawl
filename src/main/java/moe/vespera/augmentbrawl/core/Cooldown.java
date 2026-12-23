@@ -36,7 +36,7 @@ public record Cooldown(
         List<Cooldown> result = new ArrayList<>();
         for (Augment a : f.loadout.list()) {
             if (a == P17) {
-                result.add(timer(a, Part.SHIELD, f.bellReady - now, f.t.cd(a)));
+                result.add(timer(a, Part.SHIELD, f.round.bellShieldReadyAt - now, f.t.cd(a)));
                 result.add(timer(a, Part.BURST, f.remaining(a, now), f.t.cd(a)));
             } else if (a == P10 || a == G28 || a == P24) {
                 result.add(targets(f, a, players, now));
@@ -49,7 +49,7 @@ public record Cooldown(
     }
 
     private static Cooldown single(Fighter f, Augment a, int now) {
-        var life = f.l;
+        var life = f.life;
         var tuning = f.t;
         int quiet = now - life.lastFight;
         if (a == S08 || a == S21) {
@@ -63,7 +63,7 @@ public record Cooldown(
             return timer(a, Part.QUIET, remaining, wait);
         }
         if (a == S26) return timer(a, Part.REFILL, f.snowIn(now), f.snowInterval());
-        if (a == P14) return condition(a, f.phoenix ? State.NEXT_ROUND : State.READY);
+        if (a == P14) return condition(a, f.round.phoenixSpent ? State.NEXT_ROUND : State.READY);
         if (a == G29 && f.pearlInFlight()) return condition(a, State.IN_FLIGHT);
         if (a == P32)
             return timer(a, Part.MAIN, life.breachNext - now, tuning.ticks(a, "interval"));
@@ -71,8 +71,7 @@ public record Cooldown(
 
         int remaining = f.remaining(a, now);
         int duration = tuning.cd(a);
-        if (a == P29
-                && life.born + f.rules.seconds(Option.REWIND_LOCK) > f.ready.getOrDefault(a, 0))
+        if (a == P29 && life.born + f.rules.seconds(Option.REWIND_LOCK) > f.round.readyAt(a))
             duration = f.rules.seconds(Option.REWIND_LOCK);
         if (a == P27 && life.helmetUntil - now > remaining)
             return timer(a, Part.MAIN, life.helmetUntil - now, tuning.ticks(a, "time"));
@@ -88,17 +87,16 @@ public record Cooldown(
     private static Cooldown targets(
             Fighter owner, Augment a, Collection<Fighter> players, int now) {
         int duration =
-                a == P24 ? Fighter.SwordLock.ceilTick(owner.fastIntervalTicks()) : owner.t.cd(a);
+                a == P24 ? Life.SwordLock.ceilTick(owner.fastIntervalTicks()) : owner.t.cd(a);
         int firstExpiry = Integer.MAX_VALUE;
         List<Target> locked = new ArrayList<>();
         boolean available = false;
         for (Fighter target : players) {
             if (!target.playing() || a != G28 && owner.ally(target)) continue;
-            var lock = a == P24 ? target.l.fast.get(owner.id()) : null;
+            var lock = a == P24 ? target.life.fast.get(owner.id()) : null;
             int expires =
                     switch (a) {
-                        case P10 -> owner.rootReady.getOrDefault(target.id(), 0);
-                        case G28 -> owner.honeyReady.getOrDefault(target.id(), 0);
+                        case P10, G28 -> owner.round.readyAt(a, target.id());
                         case P24 -> lock == null ? 0 : lock.readyAt();
                         default -> throw new AssertionError(a);
                     };

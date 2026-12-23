@@ -62,7 +62,7 @@ class FoundryCombatTest extends Fixture {
         advance(1);
         assertTrue(b.rooted(g.now));
         assertEquals(80, b.hp(), .001);
-        assertEquals(120, a.rootReady.get(b.id()) - g.now);
+        assertEquals(120, a.round.readyAt(P10, b.id()) - g.now);
         advance(10);
         assertFalse(b.rooted(g.now));
         assertTrue(swing(a, b));
@@ -92,7 +92,7 @@ class FoundryCombatTest extends Fixture {
         wallX = 3;
         swing(a, b);
         g.combat.push(c, b, c.pos(), 1);
-        assertNull(b.l.wall);
+        assertNull(b.life.wall);
         pose(b, 2.7, 0, 0);
         advance(10);
         assertFalse(b.rooted(g.now));
@@ -112,7 +112,7 @@ class FoundryCombatTest extends Fixture {
     @Test
     void bracingConsumesOnePushAndRequiresBeingStationary() {
         give(a, S06);
-        a.l.prev = a.pos();
+        a.life.prev = a.pos();
         advance(5);
         assertTrue(a.feedback().ready(a, g).contains("버티기"));
         g.combat.push(b, a, b.pos(), 1);
@@ -122,7 +122,7 @@ class FoundryCombatTest extends Fixture {
         assertEquals(-.24, velocity.z(), 1e-6);
         pose(a, Vec.ZERO, Z, Z, true, false, false);
         advance(100);
-        assertEquals(0, a.l.planted);
+        assertEquals(0, a.life.planted);
     }
 
     @Test
@@ -229,7 +229,7 @@ class FoundryCombatTest extends Fixture {
         assertEquals(1, events.size());
         assertEquals(G26, events.getFirst().skill());
         assertEquals(0, blasts);
-        assertEquals(0, b.oreHits);
+        assertEquals(0, b.progress.oreHits());
         assertTrue(b.remaining(G26, g.now) > 0);
         assertEquals(0, a.remaining(G34, g.now));
         assertEquals(0, b.remaining(G34, g.now));
@@ -320,7 +320,7 @@ class FoundryCombatTest extends Fixture {
         pose(b, 0, 0, 6);
         give(a, P32);
         give(b, G22, P33);
-        b.l.rushUntil = 40;
+        b.life.rushUntil = 40;
         g.flights.bow(a, 1);
         advance(4);
         assertEquals(100 - 12 * .8 * .35 - 12 * .35, b.hp(), 1e-6);

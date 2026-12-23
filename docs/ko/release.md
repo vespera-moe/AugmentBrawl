@@ -40,7 +40,7 @@ git verify-tag 1.8.4
 git push origin 1.8.4
 ```
 
-4. [새 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/new)에서 서명한 태그를 선택한다. **태그와 제목은 숫자 버전만** 쓴다. 예를 들어 둘 다 `1.8.4`로 입력한다. 플레이어가 직접 해 볼 수 있는 변화와 기본 수치 예시부터 적는다. 업그레이드 방법, 다운로드 표, JAR SHA-256, 팩 SHA-1, 해당 버전의 한국어 패치 노트 링크를 넣는다. JAR의 분리 서명과 아이콘·소스 ZIP을 첨부한다. 플러그인 JAR은 Actions가 자동 첨부하므로 수동으로 올릴 필요가 없다.
+4. [새 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/new)에서 서명한 태그를 선택하고 태그와 제목에 같은 숫자 버전을 쓴다. 게임에서 보이는 증강 이름으로 플레이어가 직접 해 볼 변화와 기본 수치 예시부터 적는다. 업그레이드 방법, JAR SHA-256, 팩 SHA-1, 해당 버전의 한국어 패치 노트 링크를 넣는다. 다운로드 표에는 플러그인 JAR, 분리 서명, 아이콘 팩 세 개를 안내한다. 초안에는 분리 서명과 아이콘 팩만 첨부한다. 검증한 JAR은 Actions가 올리고 [태그의 소스 다운로드는 GitHub가 자동 제공한다](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 5. 프리릴리즈 체크를 해제하고 정식 게시한다. Actions의 `Build and release`에서 빌드, 증명 발급, 파일 업로드, 검증과 배포가 차례로 성공했는지 확인한다. 게시 시점과 배포 완료 시점은 다르다.
 
 ## 릴리즈 JAR 검증
@@ -50,13 +50,14 @@ git push origin 1.8.4
 아래 명령은 [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify)를 사용한다. 로그인 후 이 저장소의 복제본에서 실행한다. 이후 버전은 태그와 JAR 이름을 함께 바꾼다. GPG 검증에는 [공개키](https://github.com/vespera-moe.gpg)가 필요하다. 주키 지문은 `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`이다.
 
 ```sh
-git fetch origin tag 2.0.4
-git verify-tag 2.0.4
-git verify-commit '2.0.4^{commit}'
-gh release download 2.0.4 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.4.jar'
-gh attestation verify AugmentBrawl-2.0.4.jar -R vespera-moe/AugmentBrawl \
+git fetch origin tag 2.0.5
+git verify-tag 2.0.5
+git verify-commit '2.0.5^{commit}'
+gh release download 2.0.5 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.5.jar' -p 'AugmentBrawl-2.0.5.jar.asc'
+gpg --verify AugmentBrawl-2.0.5.jar.asc AugmentBrawl-2.0.5.jar
+gh attestation verify AugmentBrawl-2.0.5.jar -R vespera-moe/AugmentBrawl \
   --signer-workflow vespera-moe/AugmentBrawl/.github/workflows/release.yml \
-  --source-ref refs/tags/2.0.4 --source-digest "$(git rev-parse '2.0.4^{commit}')" \
+  --source-ref refs/tags/2.0.5 --source-digest "$(git rev-parse '2.0.5^{commit}')" \
   --digest-alg sha256 --deny-self-hosted-runners
 ```
 

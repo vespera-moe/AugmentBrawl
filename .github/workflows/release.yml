@@ -23,7 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Test the receiver and build the plugin, pack and source bundle
+      - name: Test the receiver and build the plugin and icon pack
         run: |
           python3 -m unittest discover -s deploy/tests
           ./gradlew --no-daemon clean build

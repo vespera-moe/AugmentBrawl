@@ -33,7 +33,7 @@ G01|Oak Heart|Gain {hp} max HP and lose {penalty}% movement speed. When a direct
 G02|Golden Rhythm|Charge sword attacks {haste}% faster.
 G03|Bullseye|Add {crit} percentage points to sword and arrow critical chance and {critBonus} to the critical multiplier.
 G04|Warm Hands|Increase all healing you produce by {bonus}%, including your out-of-combat regeneration.
-G05|Half a Block|Gain {reach} blocks of sword reach and lose {attackPenalty}% sword attack speed. P05 multiplies the remaining speed.
+G05|Half a Block|Gain {reach} blocks of sword reach and lose {attackPenalty}% sword attack speed. One Block Further multiplies the remaining speed.
 G06|Down Cloak|In midair take {reduction}% less damage and gain {control}% acceleration when changing direction.
 G07|Heavy Blow|Increase sword knockback distance by {bonus}%.
 G08|Cloud Steps|Gain {jumps} extra midair jumps before landing.
@@ -43,7 +43,7 @@ G11|Low Stance|Crouch for {charge}s and land a sword hit within {window}s for {d
 G12|Airborne Sniper|Arrows fired in midair deal {damage} bonus damage on hit and lift you {lift} blocks once per volley. Cooldown {cd}s.
 G13|Ringing Blade|A fully charged sword hit grants you and allies within {radius} blocks {shield} shield for {time}s. With charging disabled, trigger every {hits} sword hits. Cooldown {cd}s.
 G14|Narrow Escape|Stop sprinting and crouch on the ground to reduce incoming damage by {reduction}% for {time}s. Cooldown {cd}s.
-G15|Winter Returns|Snowballs and fragments mark each enemy once per throw, independently of S13. An arrow hit within {window}s consumes the mark for {damage} bonus damage and refunds {refund} snowballs up to capacity. Partial refills preserve recharge progress.
+G15|Winter Returns|Snowballs and fragments mark each enemy once per throw, independently of Primer. An arrow hit within {window}s consumes the mark for {damage} bonus damage and refunds {refund} snowballs up to capacity. Partial refills preserve recharge progress.
 G16|Growth Rings|The first kill or assist each regular round grants {first} max HP. Each subsequent kill grants {kill} and each assist grants {assist}. Growth is uncapped and lasts until match end.
 G17|Storm Forecast|Deal {threshold} damage to one enemy within {window}s to mark their position. After {delay}s lightning deals {damage} damage to enemies within {radius} blocks of the mark. Cooldown {cd}s.
 G18|Last Button|While unshielded, taking damage that leaves you at or below {threshold}% HP grants {shield} shield for {time}s. Cooldown {cd}s.
@@ -55,14 +55,14 @@ G23|Extra Dividend|Every fourth sword or arrow hit is a critical strike. A natur
 G24|Skipping Stone|Every second successful arrow volley bounces once for {ratio}% damage to another enemy within {radius} blocks, or adds {damage} damage to the original target if alone.
 G25|Snowman’s Arm|Snowball and fragment hits deal {damage} extra damage and create a {radius}-block blizzard for {time}s that slows by {slow}%. Once per enemy per throw.
 G26|Clamshell|A frontal hit reduces frontal damage by {reduction}% for {time}s, including that hit. Swing a sword up to {window}s before impact to return one incoming frontal arrow along your aim. Try once every {interval}s. Rockets, rain and returning arrows cannot be reflected. Shared cooldown {cd}s.
-G27|Wind Fletching|Arrows fly {speed}% faster and pierce the first enemy to hit one more for {ratio}% damage. Can also bounce with G24 without recursive projectiles.
+G27|Wind Fletching|Arrows fly {speed}% faster and pierce the first enemy to hit one more for {ratio}% damage. Can also bounce with Skipping Stone without recursive projectiles.
 G28|Honey Boots|Sprint to leave honey for {time}s. Enemies stick and slow by {slow}% for {duration}s. You and allies see safe honeycomb, can jump freely and heal {heal} HP. Cooldown {cd}s per target.
 G29|Pearl Leap|Throw a reusable pearl to teleport without damage to a safe impact point within {range} blocks. Invalid or out-of-bounds destinations refund the {cd}s cooldown.
 G30|Ice Partition|Target ground within {range} blocks to raise an unbreakable 3×2 wall for {time}s. It blocks projectiles and both teams without replacing terrain. Cooldown {cd}s.
-G31|Arrow Rain|After {delay}s, an arrow impact drops {arrows} arrows within {radius} blocks in three waves spaced {interval}s apart. Each wave deals {damage} damage. Roofs provide cover. Works with P32. Cooldown {cd}s.
+G31|Arrow Rain|After {delay}s, an arrow impact drops {arrows} arrows within {radius} blocks in three waves spaced {interval}s apart. Each wave deals {damage} damage. Roofs provide cover. Works with Fireworks Expert. Cooldown {cd}s.
 G32|Hextech Blade|Swing even in empty air to fire a blade wave up to {range} blocks. The first enemy hit takes {ratio}% of sword damage. Cooldown {cd}s.
 
-P01|Giant’s Heart|Gain {hp} max HP and lose {penalty}% movement speed. Land a fully charged sword hit while grounded to deal an extra {ratio}% of your max HP. With P24, land {hits} grounded sword hits after the cooldown ends. Cooldown {cd}s.
+P01|Giant’s Heart|Gain {hp} max HP and lose {penalty}% movement speed. Land a fully charged sword hit while grounded to deal an extra {ratio}% of your max HP. With Unwound Sword, land {hits} grounded sword hits after the cooldown ends. Cooldown {cd}s.
 P02|Glass Crown|Deal {bonus}% more damage and take {taken}% more.
 P03|Red Dice|Add {crit} percentage points to sword and arrow critical chance and {critBonus} to the critical multiplier.
 P04|Wind Master|Move {speed}% faster and halve the duration of slows on you.
@@ -87,13 +87,13 @@ P22|Wolf’s Promise|When damage drops you or an ally within {radius} blocks bel
 P23|Dusk|Every third direct hit creates a {radius}-block zone for {time}s. Enemies inside deal {reduction}% less damage from all sources, including ongoing effects. Check the owner’s position at damage time for summons. Cooldown {cd}s.
 P24|Unwound Sword|Skip charging and deal {ratio}% of full sword damage. The base interval of {interval}s per enemy increases with reach cards. Half of positive attack speed bonuses apply to damage. Lifesteal and on-hit effects still apply.
 P25|Fan Bow|Fire three arrows for {center}% in the center and {side}% on each side. Cap damage at {cap}% per enemy with a separate return cap. Count one hit per enemy per volley.
-P26|Midwinter Festival|Snowballs split once into three fragments on impact. Each fragment hits one enemy for {damage} damage and slows by {slow}% for {time}s. At most two fragments hit each enemy. Applies to P16. No cooldown.
-P27|Miner’s Helmet|From the first hit, block {reduction}% of damage before other defensive augments for {time}s. Then gain half the blocked amount as shield for {duration}s, capped at {cap}. Works with P17. Cooldown {cd}s.
+P26|Midwinter Festival|Snowballs split once into three fragments on impact. Each fragment hits one enemy for {damage} damage and slows by {slow}% for {time}s. At most two fragments hit each enemy. Applies to Snow Workshop. No cooldown.
+P27|Miner’s Helmet|From the first hit, block {reduction}% of damage before other defensive augments for {time}s. Then gain half the blocked amount as shield for {duration}s, capped at {cap}. Works with Cracked Bell. Cooldown {cd}s.
 P28|Echo Armor|Store {ratio}% of post-mitigation shield and HP loss for {time}s, capped at {cap}. Your next sword or arrow hit spends it all as bonus damage. No cooldown.
 P29|Yesterday’s Self|Locked for {lock}s after round start, overtime start or respawn. Return to your position 3s ago in this life, correcting walls to the nearest open space. Border fire and falls still apply. Restore up to {heal} lost HP without rewinding cooldowns. Cooldown {cd}s.
 P30|Little Eclipse|Create a vortex within {range} blocks for 3s. Each second pull enemies within {radius} blocks inward by {push} blocks and deal {damage} damage. Allies are immune. Cooldown {cd}s.
-P31|Machine Gun|Hold the bow to fire every {cd}s for {ratio}% of maximum bow damage. Releasing fires no extra shot. Shots after 1s can trigger P11.
-P32|Fireworks Expert|Fire rockets instead of arrows for {direct}% direct damage and {splash}% blast damage within {radius} blocks on first impact. Also applies to G31. A direct rocket can break one marked brick per volley after damage resolves, once every {interval}s.
+P31|Machine Gun|Hold the bow to fire every {cd}s for {ratio}% of maximum bow damage. Releasing fires no extra shot. Shots after 1s can trigger Rewinding Bowstring.
+P32|Fireworks Expert|Fire rockets instead of arrows for {direct}% direct damage and {splash}% blast damage within {radius} blocks on first impact. Also applies to Arrow Rain. A direct rocket can break one marked brick per volley after damage resolves, once every {interval}s.
 G33|Crimson Pursuit|Land {hits} sword hits within {window}s on one enemy to inflict {damage} damage per second for {time}s. Sprinting toward a bleeding enemy grants {speed}% movement speed. Stacks are at least {interval}s apart.
 G34|Drowsy Quill|A fully drawn arrow makes one target sleepy for {delay}s, then puts them to sleep for {time}s. Damage wakes them. They are immune to sleep for {duration}s after waking. Machine Gun requires a one-second draw. Cooldown {cd}s.
 P33|Breakthrough|Sprint {sprint} blocks toward an enemy within {range} blocks while holding a sword. For {time}s, a protective ring moves with you. Direct arrows and sword waves fired from outside its {radius}-block radius deal {reduction}% less damage. Cooldown {cd}s.

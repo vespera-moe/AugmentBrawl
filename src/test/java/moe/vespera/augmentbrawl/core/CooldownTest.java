@@ -29,8 +29,8 @@ class CooldownTest extends Fixture {
             match.give(match.a, id);
             match.t.set(id, "cd", 42.35);
             int now = 100;
-            if (id == G28) match.a.honeyReady.put(match.b.id(), now + match.t.cd(id));
-            else if (id == P10) match.a.rootReady.put(match.b.id(), now + match.t.cd(id));
+            if (id == G28 || id == P10)
+                match.a.round.lockUntil(id, match.b.id(), now + match.t.cd(id));
             else assertTrue(match.a.trigger(id, now), id.name());
             var first = Cooldown.read(match.a, match.users, now + 1);
             var active = first.getLast();
@@ -96,7 +96,7 @@ class CooldownTest extends Fixture {
         a.spawn(Vec.ZERO, g.now, true);
         assertEquals(390, timer(P29).ticks());
         assertEquals(440, timer(P29).duration());
-        a.newRound(true, true);
+        a.startRound(true);
         a.spawn(Vec.ZERO, g.now, false);
         assertEquals(60, timer(P29).ticks());
     }
@@ -126,8 +126,8 @@ class CooldownTest extends Fixture {
         assertEquals(120, timer(P10).ticks());
         assertFalse(timer(P10).otherReady());
         assertEquals(5, timer(P24).ticks());
-        a.honeyReady.put(b.id(), 65);
-        a.honeyReady.put(c.id(), 24);
+        a.round.lockUntil(G28, b.id(), 65);
+        a.round.lockUntil(G28, c.id(), 24);
         assertEquals(24, timer(G28).ticks());
         assertEquals(
                 List.of(new Cooldown.Target("Charlie", 24), new Cooldown.Target("Bravo", 65)),
@@ -139,7 +139,7 @@ class CooldownTest extends Fixture {
         a.spawn(Vec.ZERO, g.now, true);
         assertEquals(41, timer(G28).ticks());
         assertEquals(96, timer(P10).ticks());
-        a.newRound(true, true);
+        a.startRound(true);
         a.spawn(Vec.ZERO, g.now, false);
         assertTrue(read().stream().allMatch(timer -> timer.state() == READY));
     }
@@ -155,7 +155,7 @@ class CooldownTest extends Fixture {
         hit(b, a, 400);
         assertEquals(NEXT_ROUND, timer(P14).state());
         assertEquals(0, timer(P14).ticks());
-        a.newRound(true, true);
+        a.startRound(true);
         a.spawn(Vec.ZERO, g.now, false);
         assertEquals(READY, timer(P14).state());
     }

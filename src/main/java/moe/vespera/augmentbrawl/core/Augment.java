@@ -192,8 +192,8 @@ public enum Augment {
             Kind.ACTION,
             "window=3 damage=6 refund=1",
             "눈덩이 원본이나 파편으로 맞힌 적마다 한 발당 활 표식 하나를 남긴다. {window}초 안에 그 적에게 화살을 맞히면 활 표식을 소모해 피해를"
-                + " {damage} 더 주고 눈덩이 {refund}개를 보유 한도까지 돌려받는다. 초과분은 사라지며 반환 후에도 빈칸이 남으면 충전 진행 시간을"
-                + " 유지한다. S13의 검 표식과 독립적으로 관리한다."),
+                    + " {damage} 더 주고 눈덩이 {refund}개를 보유 한도까지 돌려받는다. 초과분은 사라지며 반환 후에도 빈칸이 남으면 충전 진행 시간을"
+                    + " 유지한다. 마중물의 검 표식과는 별개다."),
     G16(
             "나이테",
             Kind.PASSIVE,
@@ -261,7 +261,7 @@ public enum Augment {
             "바람 깃",
             Kind.MODIFIER,
             "speed=30 ratio=60",
-            "화살이 {speed}% 빠르게 날아가고 첫 적을 관통해 뒤쪽 적 한 명에게 피해의 {ratio}%를 준다. G24와 함께 보유하면 조건 충족 시 관통과"
+            "화살이 {speed}% 빠르게 날아가고 첫 적을 관통해 뒤쪽 적 한 명에게 피해의 {ratio}%를 준다. 물수제비와 함께 쓰면 조건에 따라 관통과"
                     + " 튕김이 모두 발생한다. 추가 투사체가 서로 무한히 생성되지 않도록 한다."),
     G28(
             "벌꿀 장화",
@@ -421,13 +421,13 @@ public enum Augment {
             Kind.MODIFIER,
             "damage=7 time=1 slow=35",
             "눈덩이가 처음 충돌하면 세 조각으로 분열한다. 조각은 처음 맞힌 적에게 피해 {damage}과 {time}초간 {slow}% 둔화를 준다. 한 적은 최대"
-                    + " 두 조각까지 맞고 파편은 다시 분열하지 않는다. P16 눈사람의 눈덩이에도 적용한다. 별도 쿨타임은 없다."),
+                    + " 두 조각까지 맞고 파편은 다시 분열하지 않는다. 눈사람 공방에서 소환한 눈사람의 눈덩이도 분열한다. 별도 쿨타임은 없다."),
     P27(
             "광부의 안전모",
             Kind.MODIFIER,
             "time=4 reduction=35 cap=15 duration=5 cd=15",
             "최초 피격부터 {time}초간 다른 방어 증강의 피해 감소보다 먼저 피해의 {reduction}%를 막는다. 종료 시 안전모가 막은 피해 합계의 절반을"
-                    + " 최대 {cap}까지 {duration}초간 보호막으로 얻는다. 보호막이 깨지면 P17과 연계할 수 있다. 쿨타임 {cd}초."),
+                    + " 최대 {cap}까지 {duration}초간 보호막으로 얻는다. 보호막이 깨지면 금이 간 종과 연계할 수 있다. 쿨타임 {cd}초."),
     P28(
             "메아리 갑옷",
             Kind.MODIFIER,
@@ -556,12 +556,15 @@ public enum Augment {
         return kind == Kind.ACTIVE;
     }
 
+    /** The name as a single command argument. Existing admin scripts may still pass a key. */
+    public String commandName() {
+        return title.replace(" ", "");
+    }
+
     public static Optional<Augment> find(String value) {
+        String token = value.replace(" ", "");
         return Arrays.stream(values())
-                .filter(
-                        a ->
-                                a.name().equalsIgnoreCase(value)
-                                        || a.title.replace(" ", "").equals(value.replace(" ", "")))
+                .filter(a -> a.name().equalsIgnoreCase(value) || a.commandName().equals(token))
                 .findFirst();
     }
 }

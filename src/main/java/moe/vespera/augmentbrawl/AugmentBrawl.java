@@ -279,7 +279,11 @@ public class AugmentBrawl extends JavaPlugin {
                             p -> {
                                 if (!game.player(p.getUniqueId()).playing()) arena.spectate(p);
                                 else if (game.practice())
-                                    tell(p, "실험 경기  ·  /ab give S30 으로 증강 지급  ·  /ab stop 으로 종료");
+                                    tell(
+                                            p,
+                                            "실험 경기  ·  "
+                                                    + Commands.GIVE_EXAMPLE
+                                                    + " 으로 증강 지급  ·  /ab stop 으로 종료");
                             });
             default -> {}
         }

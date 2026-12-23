@@ -1,5 +1,1 @@
 rootProject.name = 'AugmentBrawl'
-
-// Keep the two tracked checkout defaults in the buildable source archive.
-org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitattributes')
-org.apache.tools.ant.DirectoryScanner.removeDefaultExclude('**/.gitignore')

@@ -2,7 +2,7 @@
 
 **English** · [한국어](ko/play.md)
 
-[Guides](README.md) · [Card IDs and settings](reference.md) · [Balance](balance.md)
+[Guides](README.md) · [Augments and settings](reference.md) · [Balance](balance.md)
 
 ## Installation and permissions
 
@@ -25,27 +25,29 @@ Use Paper 1.21.11 and Java 21 on a server whose operator has accepted the [Minec
 
 Use the button below a card to reroll its slot. Fight with sword, bow and snowballs. By default `F` and `Shift+F` trigger active cards in acquisition order. Press jump again in midair to spend extra jumps. Check your build with `/ab list` or right-click the star in slot nine.
 
+**Bow timing.** On level ground, aim at the center of a stationary opponent’s torso. Try a half-second draw at 10 blocks, three quarters of a second at 15 blocks and a full second at 20 blocks. At 25 blocks, aim higher. Lead a moving target. See [bow speed and damage](balance.md#bow-speed-and-damage).
+
 ## Practice drills
 
-Run each command separately after combat starts. Skip cards already owned. Use `/ab stop` and `/ab practice` to isolate a new test.
+Use the Korean name without spaces, even on an English client. Run each command separately after combat starts. Skip cards already owned. Use `/ab stop` and `/ab practice` to isolate a new test.
 
 | Test | Commands | Expected result |
 | --- | --- | --- |
-| Giant’s Heart | `/ab give P01` | Land a fully charged hit on the ground. With no other modifiers, 157 max HP adds 7.85 to the sword’s 12 damage. Wait 2.5 seconds for the next heavy hit. |
-| Return | `/ab give P11` | A fully drawn arrow returns after 20 blocks in open space. After the last hit it pauses for 0.2 seconds. Sidestep to steer it back. |
-| Returning rockets | `/ab give P11`, `/ab give P32` | Fully draw the bow and hit a target. A small shard returns after the burst. Shoot into open space to see the intact rocket turn back at 20 blocks. |
-| Breach | `/ab give S02`, `/ab give P32` | Strike a cracked stone brick with a fully charged sword or hit it with a rocket. Each breaks one block. The next shot can pass through. |
-| Pursuit | `/ab give G33`, `/ab give P35` | Land three sword hits in four seconds. Sprint at the bleeding target. After a sprint hit, move forward and swing into open air to dash. |
-| Sleep | `/ab give G34` | A fully drawn shot puts the target to sleep after 0.7 seconds. Damage wakes it. |
-| Size | `/ab give P34` | Check the lower eye level and smaller hitbox with F3+B. |
-| Approach | `/ab give P33` | Sprint three blocks towards a visible enemy with your sword drawn. A moving ring reduces incoming damage from distant arrows and sword waves for two seconds. |
-| Sightline | `/ab give P31`, `/ab give P25`, `/ab give P32` | Hold and release the bow. Check the clear center and a second player’s fireworks view, then turn after firing. |
-| Landing | `/ab give S10`, `/ab give P08` | Drop at least two blocks. Enemies within four blocks take three damage per block, up to 30. Cooldown is six seconds. |
-| Speed | `/ab give G10` | Wait three seconds after spawning or losing HP. Attacking or losing only shield retains the 30% speed boost. |
-| Terrain | `/ab give P13`, `/ab give G28` | Snowball paths freeze for four seconds. Sprinting leaves honey for three seconds. Compare allied and hostile jumps. |
-| Reach | `/ab give G05`, `/ab give P05` | Check 4.5-block reach and slower charging. Add `/ab give P24` to test the interval per enemy. |
+| Giant’s Heart | `/ab give 거인의심장` | Land a fully charged hit on the ground. With no other modifiers, 157 max HP adds 7.85 to the sword’s 12 damage. Wait 2.5 seconds for the next heavy hit. |
+| Return | `/ab give 되감는활시위` | A fully drawn arrow returns after 20 blocks in open space. After the last hit it pauses for 0.2 seconds. Sidestep to steer it back. |
+| Returning rockets | `/ab give 되감는활시위`, `/ab give 폭죽전문가` | Fully draw the bow and hit a target. A small shard returns after the burst. Shoot into open space to see the intact rocket turn back at 20 blocks. |
+| Breach | `/ab give 돌주먹`, `/ab give 폭죽전문가` | Strike a cracked stone brick with a fully charged sword or hit it with a rocket. Each breaks one block. The next shot can pass through. |
+| Pursuit | `/ab give 붉은추격`, `/ab give 연속발도` | Land three sword hits in four seconds. Sprint at the bleeding target. After a sprint hit, move forward and swing into open air to dash. |
+| Sleep | `/ab give 졸음깃` | A fully drawn shot puts the target to sleep after 0.7 seconds. Damage wakes it. |
+| Size | `/ab give 축소엔진` | Check the lower eye level and smaller hitbox with F3+B. |
+| Approach | `/ab give 돌파전선` | Sprint three blocks towards a visible enemy with your sword drawn. A moving ring reduces incoming damage from distant arrows and sword waves for two seconds. |
+| Sightline | `/ab give 기관총`, `/ab give 부채꼴활`, `/ab give 폭죽전문가` | Hold and release the bow. Check the clear center and a second player’s fireworks view, then turn after firing. |
+| Landing | `/ab give 두번째발판`, `/ab give 유성착륙` | Drop at least two blocks. Enemies within four blocks take three damage per block, up to 30. Cooldown is six seconds. |
+| Speed | `/ab give 민병대` | Wait three seconds after spawning or losing HP. Attacking or losing only shield retains the 30% speed boost. |
+| Terrain | `/ab give 눈길개척자`, `/ab give 벌꿀장화` | Snowball paths freeze for four seconds. Sprinting leaves honey for three seconds. Compare allied and hostile jumps. |
+| Reach | `/ab give 반블록의차이`, `/ab give 한칸너머` | Check 4.5-block reach and slower charging. Add `/ab give 태엽풀린검` to test the interval per enemy. |
 
-Use `/ab give PlayerName G31` to target another player. The stationary target never initiates an attack. Test damage reactions and friendly protection with other players.
+To give another player Arrow Rain, replace `PlayerName` in `/ab give PlayerName 화살비` with their username. The stationary target never initiates an attack. Test damage reactions and friendly protection with other players.
 
 ## Display and sound
 
@@ -53,13 +55,15 @@ Ten hearts and a number show HP. Blue diamonds indicate shields. Visible opponen
 
 With the pack, cooldown icons above the hearts show seconds remaining and brighten in place when ready. More than ten icons rotate pages every three seconds. See `/ab list` for target-specific limits and effects waiting for another round.
 
-Arrows point along their flight path even without the resource pack. In practice, use `/ab give G32` and swing your sword at the target. If the blade wave takes HP, the target flashes red and players nearby hear a hurt sound. The wave does not knock the target back.
+Without the pack, a bar at the top shows cooldowns by name. At four or more timers it switches to short Korean labels, up to six per page. For example, `태엽` means Unwound Sword and `폭죽` means Fireworks Expert. Check `/ab list` for full names.
 
-Your own shot particles thin out near the crosshair automatically. `/ab fx` adjusts general effect density. `/ab sound 35` sets volume to 35%, `/ab sound 0` mutes effects and `/ab sound 100` restores them.
+Arrows point along their flight path even without the resource pack. In practice, use `/ab give 마법공학` and swing your sword at the target. If the blade wave takes HP, the target flashes red and players nearby hear a hurt sound. The wave does not knock the target back.
 
-## Upgrading to 2.0.4
+Particles from your own shots thin out near the crosshair. In a crowded fight, use `/ab fx` to simplify effects on your screen. Danger markers remain visible. Run it again to restore full effects. `/ab sound 35` sets volume to 35%, `/ab sound 0` mutes effects and `/ab sound 100` restores them.
 
-From 2.0.3, stop Paper, back up the plugin folder and replace the JAR. Restart with the same settings and icon pack.
+## Upgrading to 2.0.5
+
+From 2.0.3 or 2.0.4, stop Paper, back up the plugin folder and replace the JAR. Restart with the same settings and icon pack.
 
 ### Upgrading from 2.0.2 or earlier
 
@@ -67,7 +71,7 @@ Stop Paper, back up the plugin folder and replace the JAR. When the plugin upgra
 
 ## Resource pack
 
-Host `AugmentBrawl-Icons-2.0.4.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
+Host `AugmentBrawl-Icons-2.0.5.zip` where clients can reach it. Replace the example host in `server.properties`, keep the path and pack ID, and calculate SHA-1 from the actual ZIP.
 
 ```properties
 resource-pack=https://example.org/augmentbrawl/icons.zip

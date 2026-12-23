@@ -224,7 +224,7 @@ final class Ui {
     static ItemStack card(
             Augment a, Tuning t, Rules r, boolean icons, String hint, List<Component> details) {
         List<Component> lines = new ArrayList<>();
-        lines.add(txt(a.grade.label + "  ·  " + a.kind.label + "  ·  " + a.name(), a.grade.rgb));
+        lines.add(txt(a.grade.label + "  ·  " + a.kind.label, a.grade.rgb));
         lines.addAll(details);
         lines.add(Component.empty());
         lines.addAll(wrap(t.description(a, r)));

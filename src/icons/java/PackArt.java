@@ -891,15 +891,11 @@ public final class PackArt {
 {"pack":{"min_format":[75,0],"max_format":75,"description":"증강 난투전  ◆  전용 아이콘 %d종과 쿨타임 표시   |   /ab icons"}}
 """
                         .formatted(Augment.values().length));
-        var preview = new BufferedImage(1320, 736, BufferedImage.TYPE_INT_RGB);
-        var bg = preview.createGraphics();
-        bg.setColor(new Color(0x0b1421));
-        bg.fillRect(0, 0, preview.getWidth(), preview.getHeight());
+        var sprites = new EnumMap<Augment, BufferedImage>(Augment.class);
         for (Augment card : Augment.values()) {
             String id = card.name().toLowerCase(Locale.ROOT);
-            PackArt icon = new PackArt(card);
-            int grade = icon.tier, idx = icon.n;
-            var art = icon.sprite;
+            var art = new PackArt(card).sprite;
+            sprites.put(card, art);
             var key = "augmentbrawl:item/" + id;
             write(
                     root.resolve("items/" + id + ".json"),
@@ -911,14 +907,50 @@ public final class PackArt {
                             + "\"}}");
             ImageIO.write(art, "png", root.resolve("textures/item/" + id + ".png").toFile());
             if (id.equals("p14")) ImageIO.write(art, "png", pack.resolve("pack.png").toFile());
-            int col = (idx - 1) % 18, row = grade * 2 + (idx - 1) / 18;
-            bg.drawImage(art, 14 + col * 72, 16 + row * 114 + grade * 10, 64, 64, null);
-            bg.setFont(new Font(Font.MONOSPACED, Font.BOLD, 15));
-            bg.setColor(new Color(GRADES[grade][1]));
-            bg.drawString(id.toUpperCase(Locale.ROOT), 33 + col * 72, 101 + row * 114 + grade * 10);
         }
-        bg.dispose();
         CooldownArt.write(root);
-        ImageIO.write(preview, "png", output.resolve("icons.png").toFile());
+        ImageIO.write(preview(sprites), "png", output.resolve("icons.png").toFile());
+    }
+
+    // The public gallery follows the grade and card order in the two reference tables.
+    // Balance the rows within each grade, without font dependencies or internal labels.
+    private static BufferedImage preview(Map<Augment, BufferedImage> sprites) {
+        int columns = 18, pitch = 72, gap = 24, margin = 20;
+        var groups =
+                Arrays.stream(Augment.Grade.values())
+                        .map(
+                                grade ->
+                                        sprites.keySet().stream()
+                                                .filter(a -> a.grade == grade)
+                                                .toList())
+                        .filter(cards -> !cards.isEmpty())
+                        .toList();
+        int rows = groups.stream().mapToInt(cards -> Math.ceilDiv(cards.size(), columns)).sum();
+        int width = columns * pitch + 2 * margin;
+        int height = rows * pitch + (groups.size() - 1) * gap + 2 * margin;
+        var image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        var canvas = image.createGraphics();
+        canvas.setColor(new Color(0x0b1421));
+        canvas.fillRect(0, 0, width, height);
+        int y = margin;
+        for (var cards : groups) {
+            if (y > margin) {
+                canvas.setColor(new Color(0x26364c));
+                canvas.fillRect(margin, y - gap / 2 - 1, width - 2 * margin, 2);
+            }
+            int first = 0;
+            for (int left = Math.ceilDiv(cards.size(), columns); left > 0; left--) {
+                int count = Math.ceilDiv(cards.size() - first, left);
+                int x = (width - count * pitch) / 2;
+                for (int i = 0; i < count; i++) {
+                    canvas.drawImage(sprites.get(cards.get(first++)), x + 4, y + 4, 64, 64, null);
+                    x += pitch;
+                }
+                y += pitch;
+            }
+            y += gap;
+        }
+        canvas.dispose();
+        return image;
     }
 }

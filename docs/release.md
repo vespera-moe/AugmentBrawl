@@ -22,7 +22,7 @@ The workflow handles [published releases](https://docs.github.com/en/actions/ref
 Since 1.8.3 the Gradle group is `moe.vespera`. The entry point is `moe.vespera.augmentbrawl.AugmentBrawl`. New builds must include this class. The receiver recognizes the legacy entry point for 1.8.2 retries. The plugin and data directory retain the name `AugmentBrawl`.
 
 1. Update `build.gradle` and `src/main/resources/plugin.yml` together. Give changed JARs new versions. Document tuning and saved-YAML migrations in both editions of the [patch history](patches.md).
-2. Check the generated tables and bundles. Exclude keys, server addresses, logs, live settings and player data.
+2. Check the generated tables, JAR and icon pack. Exclude credentials, server addresses, logs, live settings and player data.
 
 ```sh
 ./gradlew writeReference
@@ -41,7 +41,7 @@ git verify-tag 1.8.4
 git push origin 1.8.4
 ```
 
-4. In [New release](https://github.com/vespera-moe/AugmentBrawl/releases/new) select the signed tag. Use only the numeric version for both title and tag, e.g. `1.8.4`. Open with a change players can try. Include an example using default values, upgrade steps, the four downloads, JAR SHA-256, pack SHA-1 and a link to the matching Korean notes. Attach the JAR’s detached signature, icon pack and source ZIP. Leave JAR upload to Actions.
+4. In [New release](https://github.com/vespera-moe/AugmentBrawl/releases/new), select the signed tag. Use the same numeric version for title and tag. Describe a change players can try using the names they see in the game. Include an example with default values, upgrade steps, the JAR SHA-256, pack SHA-1 and a link to the matching Korean notes. List three downloads in the release notes. Attach the detached JAR signature and the icon pack to the draft. Actions uploads the tested JAR. [GitHub provides source archives for the tag](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 5. Publish with prerelease unchecked. Follow **Build and release** through build, attestation, upload, verification and deployment. Publication can precede deployment by several minutes.
 
 ## Verify a release
@@ -51,13 +51,14 @@ From 1.8.3 onward [GitHub Artifact Attestations](https://docs.github.com/en/acti
 Import the [public key](https://github.com/vespera-moe.gpg) after checking fingerprint `6927 C6E7 4B41 BCCF B1F8 3886 DAD1 A33D DD4A 9B0F`. Run these commands in a current clone with an authenticated [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify). For later versions change both tag and filename.
 
 ```sh
-git fetch origin tag 2.0.4
-git verify-tag 2.0.4
-git verify-commit '2.0.4^{commit}'
-gh release download 2.0.4 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.4.jar'
-gh attestation verify AugmentBrawl-2.0.4.jar -R vespera-moe/AugmentBrawl \
+git fetch origin tag 2.0.5
+git verify-tag 2.0.5
+git verify-commit '2.0.5^{commit}'
+gh release download 2.0.5 -R vespera-moe/AugmentBrawl -p 'AugmentBrawl-2.0.5.jar' -p 'AugmentBrawl-2.0.5.jar.asc'
+gpg --verify AugmentBrawl-2.0.5.jar.asc AugmentBrawl-2.0.5.jar
+gh attestation verify AugmentBrawl-2.0.5.jar -R vespera-moe/AugmentBrawl \
   --signer-workflow vespera-moe/AugmentBrawl/.github/workflows/release.yml \
-  --source-ref refs/tags/2.0.4 --source-digest "$(git rev-parse '2.0.4^{commit}')" \
+  --source-ref refs/tags/2.0.5 --source-digest "$(git rev-parse '2.0.5^{commit}')" \
   --digest-alg sha256 --deny-self-hosted-runners
 ```
 

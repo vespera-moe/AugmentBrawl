@@ -11,6 +11,18 @@ import java.util.*;
 
 class DraftTest {
     @Test
+    void everyNameWorksInPracticeAndLegacyKeysStillResolve() {
+        for (var a : Augment.values()) {
+            String token = a.commandName();
+            assertFalse(token.isBlank());
+            assertFalse(token.contains(" "));
+            assertSame(a, Augment.find(token).orElseThrow());
+            assertSame(a, Augment.find(a.title).orElseThrow());
+            assertSame(a, Augment.find(a.name().toLowerCase(Locale.ROOT)).orElseThrow());
+        }
+    }
+
+    @Test
     void catalogIsComplete() {
         Tuning t = new Tuning();
         for (var tier : Grade.values())

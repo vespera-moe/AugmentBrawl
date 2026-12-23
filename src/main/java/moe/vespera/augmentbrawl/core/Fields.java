@@ -189,8 +189,8 @@ final class Fields {
                         }
                         case G28 -> {
                             if (!valid && !friend) return;
-                            if (src.honeyReady.getOrDefault(other.id(), 0) > g.now) return;
-                            src.honeyReady.put(other.id(), g.now + t.cd(id));
+                            if (src.round.readyAt(id, other.id()) > g.now) return;
+                            src.round.lockUntil(id, other.id(), g.now + t.cd(id));
                             if (friend)
                                 g.combat.healFrom(
                                         src, other, t.v(id, "heal"), z.path, id, z.center.up(.18));

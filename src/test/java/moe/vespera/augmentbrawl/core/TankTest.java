@@ -158,13 +158,13 @@ class TankTest extends Fixture {
             assertTrue(swing(a, b));
         }
         advance(35);
-        assertEquals(0, a.l.giantHits);
+        assertEquals(0, a.life.giantHits);
         assertTrue(swing(a, b));
         assertEquals(1, Collections.frequency(cues, Cue.GIANT_STRIKE));
         assertEquals(1, Collections.frequency(signals, P01));
-        assertEquals(1, a.l.giantHits);
+        assertEquals(1, a.life.giantHits);
         a.spawn(a.pos(), g.now, true);
-        assertEquals(0, a.l.giantHits);
+        assertEquals(0, a.life.giantHits);
     }
 
     @Test

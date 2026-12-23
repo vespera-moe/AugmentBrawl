@@ -11,6 +11,9 @@ import com.google.gson.JsonParser;
 
 import moe.vespera.augmentbrawl.core.Augment;
 import moe.vespera.augmentbrawl.core.Cooldown;
+import moe.vespera.augmentbrawl.core.Fighter;
+import moe.vespera.augmentbrawl.core.Rules;
+import moe.vespera.augmentbrawl.core.Tuning;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -49,6 +52,22 @@ class CooldownHudTest {
             else fail("Unknown code point " + c);
         }
         return result;
+    }
+
+    @Test
+    void compactTextLabelsAreShortAndDistinctForEveryTimerWithoutThePack() {
+        var seen = new HashSet<String>();
+        for (Augment a : Augment.values()) {
+            var f = new Fighter(new UUID(0, 1), "Tester", 1, new Rules(), new Tuning());
+            assertTrue(f.loadout.add(a));
+            for (Cooldown timer : Cooldown.read(f, List.of(f), 0)) {
+                String shortName = CooldownHud.timerName(timer, true);
+                assertTrue(shortName.matches("[가-힣]{1,3}"), a + " " + shortName);
+                assertTrue(seen.add(shortName), "Repeated cooldown label " + shortName);
+                if (a != P17) assertEquals(a.title, CooldownHud.timerName(timer, false));
+            }
+        }
+        assertTrue(seen.containsAll(List.of("종방패", "종폭발", "태엽", "폭죽")));
     }
 
     @Test

@@ -60,7 +60,9 @@ public final class Battle {
         fields = new Fields(this);
         for (Fighter f : players) {
             byId.put(f.id(), f);
-            f.newRound(f.present() && participants.contains(f.id()), !rematch);
+            boolean participant = f.present() && participants.contains(f.id());
+            if (rematch) f.startRematch(participant);
+            else f.startRound(participant);
         }
         arena.startBorder(diameter, overtime ? rules.seconds(SHRINK) : 0);
         for (Fighter f : players) if (f.playing()) spawn(f, false);
@@ -203,11 +205,11 @@ public final class Battle {
         for (Fighter f : players) {
             if (!f.playing()) continue;
             if (!f.alive()) {
-                if (!overtime && f.respawnAt > 0 && f.respawnAt <= now) spawn(f, true);
+                if (!overtime && f.round.respawnAt > 0 && f.round.respawnAt <= now) spawn(f, true);
                 continue;
             }
-            f.l.shields.removeIf(s -> s.expires <= now);
-            f.l.record(now, f.pos(), f.hp());
+            f.life.shields.removeIf(s -> s.expires <= now);
+            f.life.record(now, f.pos(), f.hp());
             if (f.pos().y() < -12) {
                 combat.environment(f, f.maxHealth() * 2 + f.shield());
                 if (f.alive()) warp(f, arena.spawnPoints(half).getFirst());
@@ -233,50 +235,49 @@ public final class Battle {
     }
 
     void warp(Fighter f, Vec p) {
-        f.l.wall = null;
-        f.l.planted = 0;
-        f.l.approach = 0;
-        f.l.wellAnchor = null;
-        f.l.holdStill = -1;
-        f.l.stepUntil = 0;
+        f.life.wall = null;
+        f.life.planted = 0;
+        f.life.approach = 0;
+        f.life.wellAnchor = null;
+        f.life.holdStill = -1;
+        f.life.stepUntil = 0;
         f.position(p);
-        f.l.prev = p;
-        f.l.high = p.y();
+        f.life.prev = p;
+        f.life.high = p.y();
         arena.warp(f, p);
     }
 
     private void growRing(Fighter f, boolean kill) {
-        boolean first = !f.contributedThisRound;
+        boolean first = !f.round.contributed;
         double gain = t.v(G16, first ? "first" : kill ? "kill" : "assist");
-        f.contributedThisRound = true;
-        f.trees++;
-        f.ringHealth += gain;
+        f.round.contributed = true;
+        f.progress.growRing(gain);
         if (!f.alive() || gain == 0) return;
-        f.feedback().growth(now, gain, f.ringHealth);
+        f.feedback().growth(now, gain, f.ringHealth());
         if (first) arena.cue(Arena.Cue.GROW, f.pos().up(.55));
         else arena.signal(f, G16, f.pos().up(.55));
     }
 
     void death(Fighter victim, Fighter attacker) {
-        var l = victim.l;
-        if (l.fairy != null) arena.hide(l.fairyKey);
-        l.hp = 0;
-        victim.respawnAt = overtime ? 0 : now + rules.seconds(RESPAWN);
+        var life = victim.life;
+        if (life.fairy != null) arena.hide(life.fairyKey);
+        life.hp = 0;
+        victim.round.respawnAt = overtime ? 0 : now + rules.seconds(RESPAWN);
         var helpers = new ArrayList<Fighter>();
         if (!overtime) {
-            victim.deaths++;
+            victim.progress.deaths++;
             Set<Fighter> direct = new LinkedHashSet<>();
             if (attacker != null && !attacker.ally(victim) && attacker.present())
                 direct.add(attacker);
             for (Fighter f : players) {
                 if (!f.present() || f.ally(victim)) continue;
                 double damage = 0;
-                var history = l.damage.get(f.id());
+                var history = life.damage.get(f.id());
                 if (history != null)
                     for (var sample : history)
                         if (now - sample.tick() <= 100) damage += sample.amount();
                 if (damage >= victim.maxHealth() * .1
-                        || l.control.getOrDefault(f.id(), -1000) >= now - 100) direct.add(f);
+                        || life.control.getOrDefault(f.id(), -1000) >= now - 100) direct.add(f);
             }
             Set<Fighter> contributors = new LinkedHashSet<>(direct);
             for (Fighter helper : players) {
@@ -284,15 +285,15 @@ public final class Battle {
                 for (Fighter participant : direct)
                     if (helper != participant
                             && helper.ally(participant)
-                            && participant.l.aid.getOrDefault(helper.id(), -1000) >= now - 100) {
+                            && participant.life.aid.getOrDefault(helper.id(), -1000) >= now - 100) {
                         contributors.add(helper);
                         break;
                     }
             }
             for (Fighter f : contributors) {
-                if (f == attacker) f.kills++;
+                if (f == attacker) f.progress.kills++;
                 else {
-                    f.assists++;
+                    f.progress.assists++;
                     helpers.add(f);
                 }
                 if (f.has(G16)) growRing(f, f == attacker);
@@ -300,7 +301,7 @@ public final class Battle {
                     combat.heal(f, f, t.v(S23, "heal"), path().child(f, S23), false);
             }
         }
-        l.shields.clear();
+        life.shields.clear();
         arena.down(victim, attacker, List.copyOf(helpers), overtime);
     }
 

@@ -134,7 +134,7 @@ class MotionTest extends Fixture {
         advance(1);
         assertEquals(COOLDOWN, g.motion.activate(a, 0));
         pose(a, 0, 0, 0);
-        a.l.hp = 33;
+        a.life.hp = 33;
         assertEquals(OK, g.motion.activate(a, 1));
         advance(58);
         assertEquals(COOLDOWN, g.motion.activate(a, 0));
@@ -226,7 +226,7 @@ class MotionTest extends Fixture {
     @Test
     void snowMarksAreIndependent() {
         give(a, S13, G15, P26, G25);
-        a.l.hp = 70;
+        a.life.hp = 70;
         assertTrue(g.flights.snow(a));
         advance(4);
         assertEquals(81, b.hp());
@@ -237,7 +237,7 @@ class MotionTest extends Fixture {
         advance(1);
         assertEquals(51, b.hp());
         assertEquals(2, a.snow());
-        assertTrue(b.l.swordMarks.isEmpty() && b.l.arrowMarks.isEmpty());
+        assertTrue(b.life.swordMarks.isEmpty() && b.life.arrowMarks.isEmpty());
     }
 
     @Test
@@ -246,7 +246,7 @@ class MotionTest extends Fixture {
         g.flights.bow(a, 1);
         advance(8);
         assertEquals(100 - 12 * 1.25 * 1.55, b.hp(), .01);
-        assertEquals(1, a.oreHits);
+        assertEquals(1, a.progress.oreHits());
         assertEquals(0, g.flights.size());
     }
 
@@ -277,7 +277,7 @@ class MotionTest extends Fixture {
         pose(a, new Vec(18, 0, 0), z, x, true, false, false);
         assertEquals(OK, g.motion.activate(a, 0));
         assertEquals(18, a.pos().x());
-        a.ready.clear();
+        a.round.lockUntil(S30, g.now);
         pose(a, a.pos(), z, x.times(-1), true, false, false);
         assertEquals(OK, g.motion.activate(a, 0));
         assertEquals(15, a.pos().x());

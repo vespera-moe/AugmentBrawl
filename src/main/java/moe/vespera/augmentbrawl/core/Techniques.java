@@ -25,34 +25,35 @@ final class Techniques {
     }
 
     void tick(Fighter f) {
-        var l = f.l;
-        if (l.wall != null) checkWall(f);
+        var life = f.life;
+        if (life.wall != null) checkWall(f);
         if (!f.alive()) return;
-        if (l.asleepUntil > g.now && g.now % 6 == 0) g.arena.signal(f, G34, f.eye().up(.38));
-        if (f.giantPrimed(g.now) && !l.giantShown) {
-            l.giantShown = true;
+        if (life.asleepUntil > g.now && g.now % 6 == 0) g.arena.signal(f, G34, f.eye().up(.38));
+        if (f.giantPrimed(g.now) && !life.giantShown) {
+            life.giantShown = true;
             Vec right = f.aim().horizontal().unit().rotate(Math.PI / 2);
             g.arena.signal(f, P01, f.pos().up(f.eye * .61).add(right.times(.45 * f.scale())));
         }
         if (f.has(G33) || f.has(P33)) approach(f);
-        if (l.rushUntil > g.now && g.now % 4 == 0) g.arena.pulse(P33, f.pos(), t.v(P33, "radius"));
+        if (life.rushUntil > g.now && g.now % 4 == 0)
+            g.arena.pulse(P33, f.pos(), t.v(P33, "radius"));
         if (f.has(P29) && f.ready(P29, g.now) && g.now % 6 == 0) {
-            var frame = l.past(g.now);
+            var frame = life.past(g.now);
             if (frame != null && frame.pos().distanceSq(f.pos()) > 1)
                 g.arena.signal(f, P29, frame.pos());
         }
     }
 
     private void approach(Fighter f) {
-        var l = f.l;
+        var life = f.life;
         if (!f.sprinting || f.rooted(g.now) || !f.grounded) {
-            l.approach = 0;
+            life.approach = 0;
             return;
         }
-        Vec movement = f.pos().minus(l.prev).horizontal();
+        Vec movement = f.pos().minus(life.prev).horizontal();
         double distance = movement.length();
         if (distance < .01 || distance > 1.8) {
-            l.approach = 0;
+            life.approach = 0;
             return;
         }
         boolean advancing = false;
@@ -60,7 +61,7 @@ final class Techniques {
             if (!g.combat.valid(f, enemy)) continue;
             Vec delta = enemy.pos().minus(f.pos());
             if (movement.unit().dot(delta.horizontal().unit()) < .65) continue;
-            var cuts = enemy.l.cuts.get(f.id());
+            var cuts = enemy.life.cuts.get(f.id());
             if (f.has(G33) && cuts != null && cuts.life == f.serial && cuts.bleedUntil > g.now)
                 f.haste(G33, g.now + 2);
             if (f.swordInHand
@@ -69,18 +70,18 @@ final class Techniques {
                     && f.aim().dot(delta.unit()) > .48
                     && g.arena.obstruction(f.eye(), enemy.eye()).isEmpty()) advancing = true;
         }
-        l.approach = advancing ? l.approach + distance : 0;
-        if (advancing && l.approach >= t.v(P33, "sprint") && f.trigger(P33, g.now)) {
-            l.approach = 0;
-            l.rushUntil = g.now + t.ticks(P33, "time");
+        life.approach = advancing ? life.approach + distance : 0;
+        if (advancing && life.approach >= t.v(P33, "sprint") && f.trigger(P33, g.now)) {
+            life.approach = 0;
+            life.rushUntil = g.now + t.ticks(P33, "time");
             g.arena.ring(P33, f.pos(), t.v(P33, "radius"));
         }
     }
 
     void sword(Fighter f, Fighter e, Path path, double amount) {
-        var l = f.l;
-        if (f.has(P09) && l.echoUntil > g.now && f.trigger(P09, g.now)) {
-            l.echoUntil = 0;
+        var life = f.life;
+        if (f.has(P09) && life.echoUntil > g.now && f.trigger(P09, g.now)) {
+            life.echoUntil = 0;
             Vec at = e.pos().up(e.eye * .6);
             Vec direction = e.pos().minus(f.pos()).horizontal().unit();
             if (direction.length() < .01) direction = f.aim().horizontal().unit();
@@ -102,11 +103,11 @@ final class Techniques {
                     });
         }
         if (f.ready(P35, g.now) && f.sprinting) {
-            l.drawFrom = g.now + 3;
-            l.drawUntil = g.now + t.ticks(P35, "window");
+            life.drawFrom = g.now + 3;
+            life.drawUntil = g.now + t.ticks(P35, "window");
         }
-        if (f.has(P18) && l.healing >= t.v(P18, "threshold") && f.trigger(P18, g.now)) {
-            l.healing -= t.v(P18, "threshold");
+        if (f.has(P18) && life.healing >= t.v(P18, "threshold") && f.trigger(P18, g.now)) {
+            life.healing -= t.v(P18, "threshold");
             Vec at = f.pos();
             Path branch = path.child(f, P18);
             g.arena.ring(P18, at, t.v(P18, "radius"));
@@ -120,7 +121,7 @@ final class Techniques {
     void struck(Fighter f, Fighter e, Path path) {
         if (!e.alive() || !f.alive()) return;
         if (!f.has(G33)) return;
-        var previous = e.l.cuts.get(f.id());
+        var previous = e.life.cuts.get(f.id());
         boolean current = previous != null && previous.life == f.serial;
         if (current && (previous.next > g.now || previous.bleedUntil > g.now)) return;
         List<Integer> marks = new ArrayList<>();
@@ -129,11 +130,11 @@ final class Techniques {
         int interval = t.ticks(G33, "interval");
         g.arena.slashes(e.pos().up(e.bodyHeight() * .55), marks.size());
         if (marks.size() < t.count(G33, "hits")) {
-            e.l.cuts.put(f.id(), new Cuts(f.serial, List.copyOf(marks), g.now + interval, 0));
+            e.life.cuts.put(f.id(), new Cuts(f.serial, List.copyOf(marks), g.now + interval, 0));
             return;
         }
         int duration = t.ticks(G33, "time");
-        e.l.cuts.put(f.id(), new Cuts(f.serial, List.of(), g.now + interval, g.now + duration));
+        e.life.cuts.put(f.id(), new Cuts(f.serial, List.of(), g.now + interval, g.now + duration));
         int victimLife = e.serial;
         Path branch = path.child(f, G33);
         for (int i = 1; i <= Math.max(1, duration / 20); i++)
@@ -149,22 +150,22 @@ final class Techniques {
 
     boolean drowsy(Fighter f, Fighter e) {
         if (!g.combat.valid(f, e)
-                || e.l.drowsyUntil > g.now
-                || e.l.awakeUntil > g.now
+                || e.life.drowsyUntil > g.now
+                || e.life.awakeUntil > g.now
                 || e.sleeping(g.now)
                 || !f.trigger(G34, g.now)) return false;
         int delay = Math.max(1, t.ticks(G34, "delay"));
         int life = f.serial;
-        e.l.drowsyUntil = g.now + delay;
+        e.life.drowsyUntil = g.now + delay;
         g.arena.signal(e, G34, e.eye().up(.3));
         g.laterLife(
                 e,
                 delay,
                 () -> {
                     if (!g.live(f, life) || !g.combat.valid(f, e)) return;
-                    e.l.asleepUntil = g.now + t.ticks(G34, "time");
-                    e.l.awakeUntil = e.l.asleepUntil + t.ticks(G34, "duration");
-                    e.l.parryUntil = 0;
+                    e.life.asleepUntil = g.now + t.ticks(G34, "time");
+                    e.life.awakeUntil = e.life.asleepUntil + t.ticks(G34, "duration");
+                    e.life.parryUntil = 0;
                     g.combat.cc(f, e);
                     g.arena.signal(e, G34, e.eye().up(.3));
                 });
@@ -173,23 +174,22 @@ final class Techniques {
 
     void wake(Fighter target) {
         if (target.sleeping(g.now)) {
-            target.l.asleepUntil = 0;
-            target.l.awakeUntil = g.now + t.ticks(G34, "duration");
+            target.life.asleepUntil = 0;
+            target.life.awakeUntil = g.now + t.ticks(G34, "duration");
             g.arena.cue(Arena.Cue.BREAK, target.pos().up(.5));
         }
     }
 
     void trackWall(Fighter f, Fighter e, Vec direction, Path path) {
-        if (!f.has(P10) || f.rootReady.getOrDefault(e.id(), 0) > g.now || direction.length() < .01)
-            return;
-        e.l.wall =
+        if (!f.has(P10) || f.round.readyAt(P10, e.id()) > g.now || direction.length() < .01) return;
+        e.life.wall =
                 new WallCheck(
                         f, f.serial, e.pos(), direction, g.now + t.ticks(P10, "window"), path);
         checkWall(e);
     }
 
     private void checkWall(Fighter e) {
-        var c = e.l.wall;
+        var c = e.life.wall;
         Fighter f = c.source;
         Vec delta = e.pos().minus(c.origin).horizontal();
         if (c.until < g.now
@@ -197,8 +197,8 @@ final class Techniques {
                 || !g.combat.valid(f, e)
                 || delta.dot(c.direction) < -.1
                 || delta.length() > 6
-                || (delta.length() > .01 && e.pos().distance(e.l.prev) > 2.5)) {
-            e.l.wall = null;
+                || (delta.length() > .01 && e.pos().distance(e.life.prev) > 2.5)) {
+            e.life.wall = null;
             return;
         }
         // Only the face in the direction of the impulse counts. Ground, stairs and border aren't
@@ -213,9 +213,9 @@ final class Techniques {
             for (double lateral : new double[] {0, radius * .9, -radius * .9}) {
                 Vec contact = edge.add(normal.z() * lateral, 0, normal.x() * lateral);
                 if (!g.arena.solid(contact.up(.16)) || !g.arena.solid(contact.up(1.06))) continue;
-                e.l.wall = null;
-                f.rootReady.put(e.id(), g.now + t.cd(P10));
-                e.l.root = Math.max(e.l.root, g.now + t.ticks(P10, "time"));
+                e.life.wall = null;
+                f.round.lockUntil(P10, e.id(), g.now + t.cd(P10));
+                e.life.root = Math.max(e.life.root, g.now + t.ticks(P10, "time"));
                 g.combat.cc(f, e);
                 g.arena.signal(f, P10, contact.up(1));
                 g.combat.effect(
@@ -226,19 +226,19 @@ final class Techniques {
     }
 
     boolean swing(Fighter f) {
-        var l = f.l;
-        if (!f.alive() || f.sleeping(g.now) || l.smashUntil > g.now) return false;
+        var life = f.life;
+        if (!f.alive() || f.sleeping(g.now) || life.smashUntil > g.now) return false;
         if (g.fields.swat(f)) return true;
         // Input arrives between simulation ticks. The next 'window' projectile steps are eligible,
         // including the final step on the stored deadline.
-        if (f.ready(G26, g.now) && l.parryNext <= g.now) {
-            l.parryUntil = g.now + t.ticks(G26, "window");
-            l.parryNext = g.now + t.ticks(G26, "interval");
+        if (f.ready(G26, g.now) && life.parryNext <= g.now) {
+            life.parryUntil = g.now + t.ticks(G26, "window");
+            life.parryNext = g.now + t.ticks(G26, "interval");
             g.arena.signal(f, G26, f.pos());
         }
-        if (l.contactTick != g.now
-                && l.drawUntil > g.now
-                && l.drawFrom <= g.now
+        if (life.contactTick != g.now
+                && life.drawUntil > g.now
+                && life.drawFrom <= g.now
                 && f.move.dot(f.aim().horizontal().unit()) > .5
                 && !f.rooted(g.now)
                 && f.ready(P35, g.now)) {
@@ -254,8 +254,8 @@ final class Techniques {
             }
             if (stop.distance(start) < .1) return false;
             f.trigger(P35, g.now);
-            l.drawUntil = 0;
-            l.safe = 0;
+            life.drawUntil = 0;
+            life.safe = 0;
             var strike = g.flights.line(f, start.up(.75), stop.up(.75), .24);
             g.warp(f, stop);
             g.arena.link(P35, start.up(.75), stop.up(.75));

@@ -6,6 +6,9 @@ import java.util.*;
 
 /** Simulates a swept segment on every tick. Client entities are visual only. */
 public final class Flights {
+    private static final double FULL_DRAW_SPEED = 3.2;
+    private static final double MACHINE_GUN_SPEED = 2.8;
+
     private enum Kind {
         ARROW,
         BALL,
@@ -83,9 +86,12 @@ public final class Flights {
 
     public boolean bow(Fighter f, double force) {
         // A P31 shot is emitted by the draw tick only. Releasing must never add a full-power arrow.
-        if (!f.alive() || f.sleeping(g.now) || force <= 0 || f.has(P31)) return false;
+        if (!f.alive() || f.sleeping(g.now) || !Double.isFinite(force) || force <= 0 || f.has(P31))
+            return false;
         double power = Math.clamp(force, 0, 1);
-        fire(f, g.path(), power, power, power >= .99);
+        // Paper's bow force is (draw² + 2 * draw) / 3. Recover draw time only for speed.
+        double draw = Math.sqrt(1 + 3 * power) - 1;
+        fire(f, g.path(), power, FULL_DRAW_SPEED * draw, power >= .99);
         return true;
     }
 
@@ -95,19 +101,19 @@ public final class Flights {
                 || !f.has(P31)
                 || drawnTicks < t.cd(P31)
                 || !f.trigger(P31, g.now)) return false;
-        fire(f, g.path().child(f, P31), t.pct(P31, "ratio"), 1, drawnTicks >= 20);
+        fire(f, g.path().child(f, P31), t.pct(P31, "ratio"), MACHINE_GUN_SPEED, drawnTicks >= 20);
         g.arena.launch(f, P31, f.eye(), f.eye().add(f.aim().times(1.25)));
         return true;
     }
 
     public boolean armSwing(Fighter f) {
-        if (!f.alive() || f.sleeping(g.now) || f.l.smashUntil > g.now) return false;
+        if (!f.alive() || f.sleeping(g.now) || f.life.smashUntil > g.now) return false;
         return g.skills.swing(f) || blade(f);
     }
 
     public boolean blade(Fighter f) {
         if (!f.alive() || f.sleeping(g.now) || !f.trigger(G32, g.now)) return false;
-        f.l.safe = 0;
+        f.life.safe = 0;
         Volley v = new Volley(f, g.path().child(f, G32), f.sword() * t.pct(G32, "ratio"));
         Vec start = f.eye().up(-.25);
         add(new Flight(g.nextId(), Kind.BLADE, v, v.path, start, f.aim().times(1.5), 1));
@@ -115,12 +121,12 @@ public final class Flights {
         return true;
     }
 
-    private void fire(Fighter f, Path path, double ratio, double force, boolean charged) {
-        f.l.safe = 0;
+    private void fire(Fighter f, Path path, double ratio, double baseSpeed, boolean charged) {
+        f.life.safe = 0;
         Volley v = new Volley(f, path, f.arrow() * ratio);
         v.sleep = charged && f.ready(G34, g.now);
         if (f.has(P25)) g.arena.launch(f, P25, f.eye(), f.eye().add(f.aim().times(1.25)));
-        double speed = force * 2.8 * (1 + f.add(G27, "speed") / 100);
+        double speed = baseSpeed * (1 + f.add(G27, "speed") / 100);
         for (int side : new int[] {0, -1, 1}) {
             if (side != 0 && !f.has(P25)) continue;
             double part = f.has(P25) ? t.pct(P25, side == 0 ? "center" : "side") : 1;
@@ -141,10 +147,10 @@ public final class Flights {
     }
 
     public boolean snow(Fighter f) {
-        if (!f.alive() || f.sleeping(g.now) || f.l.snow <= 0) return false;
-        f.l.safe = 0;
-        f.l.snow--;
-        if (f.l.snowAt == 0) f.l.snowAt = g.now + f.snowInterval();
+        if (!f.alive() || f.sleeping(g.now) || f.life.snow <= 0) return false;
+        f.life.safe = 0;
+        f.life.snow--;
+        if (f.life.snowAt == 0) f.life.snowAt = g.now + f.snowInterval();
         launchBall(f, f.eye(), f.aim().times(1.56), 0, g.path());
         return true;
     }
@@ -164,8 +170,8 @@ public final class Flights {
     }
 
     boolean pearl(Fighter owner) {
-        if (owner.l.throwing) return false;
-        owner.l.throwing = true;
+        if (owner.life.throwing) return false;
+        owner.life.throwing = true;
         g.arena.shotCue(owner, Arena.Cue.PEARL_THROW, owner.eye());
         Volley v = new Volley(owner, g.path().child(owner, G29), 0);
         add(new Flight(g.nextId(), Kind.PEARL, v, v.path, owner.eye(), owner.aim().times(1.35), 1));
@@ -182,7 +188,7 @@ public final class Flights {
                     g.arena.hide(flight.id);
                     it.remove();
                     if (flight.kind == Kind.PEARL && flight.volley.owner.serial == flight.life)
-                        flight.volley.owner.l.throwing = false;
+                        flight.volley.owner.life.throwing = false;
                 }
             }
             // All simultaneous impacts see the same walls, including the side arrows of a fan.
@@ -190,11 +196,11 @@ public final class Flights {
                 Volley release = pending.volley;
                 Fighter owner = release.owner;
                 if (!release.breached
-                        && owner.l.breachNext <= g.now
+                        && owner.life.breachNext <= g.now
                         && g.live(owner, pending.life)
                         && g.arena.breach(pending.point)) {
                     release.breached = true;
-                    owner.l.breachNext = g.now + t.ticks(P32, "interval");
+                    owner.life.breachNext = g.now + t.ticks(P32, "interval");
                 }
             }
         } finally {
@@ -318,7 +324,7 @@ public final class Flights {
                                         && !q.impacted
                                         && !q.returning
                                         && !q.volley.breached
-                                        && f.l.breachNext <= g.now
+                                        && f.life.breachNext <= g.now
                                         && end.inside(g.half());
                         impact(
                                 q,
@@ -389,12 +395,12 @@ public final class Flights {
                 || q.volley.rockets
                 || e.sleeping(g.now)
                 || !e.swordInHand
-                || e.l.parryUntil < g.now
+                || e.life.parryUntil < g.now
                 || e.aim().dot(q.velocity.unit()) > -.1
                 || !e.trigger(G26, g.now)) return false;
-        e.l.parryUntil = 0;
-        e.l.safe = 0;
-        e.l.shellUntil = g.now + t.ticks(G26, "time");
+        e.life.parryUntil = 0;
+        e.life.safe = 0;
+        e.life.shellUntil = g.now + t.ticks(G26, "time");
         Volley bounce = new Volley(e, g.path().child(e, G26), q.volley.base * q.part);
         Flight reflected =
                 new Flight(
@@ -413,7 +419,7 @@ public final class Flights {
     }
 
     double screen(Fighter defender, Vec origin, double damage) {
-        if (defender.l.rushUntil <= g.now
+        if (defender.life.rushUntil <= g.now
                 || origin.horizontal().distance(defender.pos().horizontal()) <= t.v(P33, "radius"))
             return damage;
         double stopped = damage * t.pct(P33, "reduction");
@@ -516,8 +522,8 @@ public final class Flights {
         boolean first = v.marked.add(e.id());
         if (first) {
             if (f.has(S13) || f.has(G15)) g.arena.cue(Arena.Cue.MARK, e.pos().up(2));
-            if (f.has(S13)) e.l.swordMarks.put(f.id(), g.now + t.ticks(S13, "window"));
-            if (f.has(G15)) e.l.arrowMarks.put(f.id(), g.now + t.ticks(G15, "window"));
+            if (f.has(S13)) e.life.swordMarks.put(f.id(), g.now + t.ticks(S13, "window"));
+            if (f.has(G15)) e.life.arrowMarks.put(f.id(), g.now + t.ticks(G15, "window"));
         }
         if (fragment) g.combat.slow(f, e, P26);
         if (first && f.has(G25)) g.fields.zone(f, G25, at, q.path.child(f, G25));

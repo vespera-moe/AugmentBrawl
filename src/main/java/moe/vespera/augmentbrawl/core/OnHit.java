@@ -22,9 +22,9 @@ final class OnHit {
 
     double heal(Fighter source, Fighter target, double base, Path path, boolean natural) {
         if (base <= 0 || !target.alive()) return 0;
-        var l = target.l;
+        var life = target.life;
         double boosted = base * (1 + source.add(G04, "bonus") / 100);
-        double applied = Math.max(0, Math.min(boosted, target.maxHealth() - l.hp));
+        double applied = Math.max(0, Math.min(boosted, target.maxHealth() - life.hp));
         if (!natural && target.has(S21) && boosted > applied)
             combat.shield(
                     target,
@@ -33,21 +33,21 @@ final class OnHit {
                     (boosted - applied) * t.pct(S21, "ratio"),
                     t.ticks(S21, "time"));
         if (applied <= 0) return 0;
-        l.hp += applied;
-        source.restored += applied;
-        if (source != target && target.ally(source)) l.aid.put(source.id(), g.now);
+        life.hp += applied;
+        source.progress.restored += applied;
+        if (source != target && target.ally(source)) life.aid.put(source.id(), g.now);
         if (applied >= .5) g.arena.cue(Arena.Cue.HEAL, target.pos().up(1.05));
         if (source.has(G04)) source.feedback().add(g.now, "추가 치유", Math.max(0, applied - base));
-        if (natural && target.has(S08) && g.now - l.lastFight < 100) {
+        if (natural && target.has(S08) && g.now - life.lastFight < 100) {
             target.feedback().add(g.now, "숨고르기", applied);
             target.feedback().highlight(g.now, applied);
             g.arena.signal(target, S08, target.pos());
         }
         if (target.has(P18)) {
             double need = t.v(P18, "threshold");
-            if (l.healing < need && l.healing + applied >= need)
+            if (life.healing < need && life.healing + applied >= need)
                 g.arena.signal(target, P18, target.pos());
-            l.healing += applied;
+            life.healing += applied;
         }
         return applied;
     }
@@ -55,14 +55,14 @@ final class OnHit {
     private boolean receivesLight(Fighter target) {
         if (target.hp() < target.maxHealth()) return true;
         if (!target.has(S21) || t.v(S21, "ratio") <= 0) return false;
-        for (var s : target.l.shields)
+        for (var s : target.life.shields)
             if (s.skill == S21 && s.owner == target && s.expires > g.now)
                 return s.amount < t.v(S21, "cap");
         return t.v(S21, "cap") > 0;
     }
 
     private void fairy(Fighter f) {
-        var life = f.l;
+        var life = f.life;
         if (life.fairy == null) return;
         if (g.now >= life.fairyUntil || !f.alive()) {
             g.arena.hide(life.fairyKey);
@@ -101,23 +101,23 @@ final class OnHit {
     void attack(Fighter f, Fighter e, Combat.Hit hit, double before, double dealt) {
         int now = g.now;
         Path path = hit.path();
-        var l = f.l;
+        var life = f.life;
         Vec impact = e.pos();
         if (dealt > 0
-                && l.fairy == null
+                && life.fairy == null
                 && f.ready(S25, now)
                 && !path.contains(f, S25)
                 && t.v(S25, "heal") > 0) {
-            l.fairy = path.child(f, S25);
-            l.fairyUntil = now + t.ticks(S25, "time");
-            l.fairyKey = g.nextId();
+            life.fairy = path.child(f, S25);
+            life.fairyUntil = now + t.ticks(S25, "time");
+            life.fairyKey = g.nextId();
             fairy(f);
         }
         if (f.has(G17) && dealt > 0 && !path.contains(f, G17)) {
-            var hits = l.storm.computeIfAbsent(e.id(), k -> new ArrayDeque<>());
-            hits.addLast(new Fighter.Sample(now, dealt));
+            var hits = life.storm.computeIfAbsent(e.id(), k -> new ArrayDeque<>());
+            hits.addLast(new Life.Sample(now, dealt));
             combat.trim(hits, t.ticks(G17, "window"));
-            if (hits.stream().mapToDouble(Fighter.Sample::amount).sum() >= t.v(G17, "threshold")
+            if (hits.stream().mapToDouble(Life.Sample::amount).sum() >= t.v(G17, "threshold")
                     && proc(f, G17, path)) {
                 hits.clear();
                 Path next = path.child(f, G17);
@@ -159,9 +159,9 @@ final class OnHit {
                     });
         }
         if (f.has(G21) && dealt > 0 && !path.contains(f, G21)) {
-            l.damageWell += dealt;
-            if (l.damageWell >= t.v(G21, "threshold") && proc(f, G21, path)) {
-                l.damageWell -= t.v(G21, "threshold");
+            life.damageWell += dealt;
+            if (life.damageWell >= t.v(G21, "threshold") && proc(f, G21, path)) {
+                life.damageWell -= t.v(G21, "threshold");
                 g.fields.zone(f, G21, f.pos(), path.child(f, G21));
             }
         }
@@ -169,9 +169,9 @@ final class OnHit {
         boolean firstPacket = rocket == null || !rocket.hurt;
         if (rocket != null && dealt > 0) rocket.hurt = true;
         if (f.has(P15) && firstPacket && dealt > 0 && !path.contains(f, P15)) {
-            Integer prev = l.lightning.put(e.id(), now);
+            Integer prev = life.lightning.put(e.id(), now);
             if (prev != null && now - prev <= t.ticks(P15, "window") && proc(f, P15, path)) {
-                l.lightning.remove(e.id());
+                life.lightning.remove(e.id());
                 Path next = path.child(f, P15);
                 Set<UUID> touched = new HashSet<>();
                 Fighter node = e;
@@ -187,9 +187,9 @@ final class OnHit {
             }
         }
         if (f.has(P16) && dealt > 0 && !path.contains(f, P16)) {
-            l.damageGolem += dealt;
-            if (l.damageGolem >= t.v(P16, "threshold") && proc(f, P16, path)) {
-                l.damageGolem -= t.v(P16, "threshold");
+            life.damageGolem += dealt;
+            if (life.damageGolem >= t.v(P16, "threshold") && proc(f, P16, path)) {
+                life.damageGolem -= t.v(P16, "threshold");
                 g.fields.summon(f, P16, null, path.child(f, P16));
             }
         }
@@ -198,8 +198,8 @@ final class OnHit {
     void defend(Fighter attacker, Fighter f, Combat.Hit hit, double lost, double oldHp) {
         int now = g.now;
         Path path = hit.path();
-        var l = f.l;
-        if (l.hp <= f.maxHealth() * t.pct(S19, "threshold")
+        var life = f.life;
+        if (life.hp <= f.maxHealth() * t.pct(S19, "threshold")
                 && oldHp > f.maxHealth() * t.pct(S19, "threshold")
                 && proc(f, S19, path)) {
             int ticks = t.ticks(S19, "time");
@@ -225,20 +225,20 @@ final class OnHit {
         if (attacker.alive() && proc(f, G19, path))
             g.fields.summon(f, G19, attacker, path.child(f, G19));
         if (f.has(P19) && lost > 0 && !path.contains(f, P19)) {
-            l.damageStorm += lost;
-            if (l.damageStorm >= t.v(P19, "threshold") && proc(f, P19, path)) {
-                l.damageStorm -= t.v(P19, "threshold");
+            life.damageStorm += lost;
+            if (life.damageStorm >= t.v(P19, "threshold") && proc(f, P19, path)) {
+                life.damageStorm -= t.v(P19, "threshold");
                 g.fields.zone(f, P19, f.pos(), path.child(f, P19));
             }
         }
         double low = f.maxHealth() * t.pct(P22, "threshold");
-        if (l.hp < low && oldHp >= low) {
+        if (life.hp < low && oldHp >= low) {
             g.in(
                     f.pos(),
                     t.v(P22, "radius"),
                     p -> {
                         if (f.ally(p) && proc(p, P22, path)) {
-                            l.wolfUntil = now + t.ticks(P22, "time");
+                            life.wolfUntil = now + t.ticks(P22, "time");
                             g.fields.summon(p, P22, f, path.child(p, P22));
                         }
                     });
@@ -247,40 +247,40 @@ final class OnHit {
 
     void tick(Fighter f) {
         int now = g.now;
-        var l = f.l;
+        var life = f.life;
         fairy(f);
         // Dealing damage affects regeneration, but only health loss interrupts G10.
         if (f.has(G10)
-                && now - l.lastHealthLoss >= t.ticks(G10, "wait")
-                && !l.haste.containsKey(G10)) {
+                && now - life.lastHealthLoss >= t.ticks(G10, "wait")
+                && !life.haste.containsKey(G10)) {
             f.haste(G10, Integer.MAX_VALUE);
             g.arena.cue(Arena.Cue.HASTE, f.pos());
         }
-        int quiet = now - l.lastFight;
+        int quiet = now - life.lastFight;
         int delay = f.regenerationDelay();
-        if (quiet >= 100) l.engaged = false;
-        if (f.has(S18) && quiet >= t.ticks(S18, "wait")) l.firstSnow = true;
+        if (quiet >= 100) life.engaged = false;
+        if (f.has(S18) && quiet >= t.ticks(S18, "wait")) life.firstSnow = true;
         if (quiet >= delay) {
-            if (!l.regenStarted) {
-                l.regenStarted = true;
+            if (!life.regenStarted) {
+                life.regenStarted = true;
                 if (f.has(S21)) combat.shield(f, f, S21, t.v(S21, "shield"), t.ticks(S21, "time"));
             }
-            if ((quiet - delay) % 20 == 0 && l.hp < f.maxHealth())
+            if ((quiet - delay) % 20 == 0 && life.hp < f.maxHealth())
                 heal(f, f, f.maxHealth() * .05, g.path(), true);
         }
-        if (f.has(P06) && (now - l.born) % 20 == 0) {
+        if (f.has(P06) && (now - life.born) % 20 == 0) {
             double applied =
                     heal(f, f, f.maxHealth() * t.pct(P06, "regen"), g.path().child(f, P06), false);
             f.feedback().add(now, "재생", applied);
         }
-        if (!l.hibernateUsed && quiet >= t.ticks(P20, "wait") && f.trigger(P20, now)) {
-            l.hibernateUsed = true;
+        if (!life.hibernateUsed && quiet >= t.ticks(P20, "wait") && f.trigger(P20, now)) {
+            life.hibernateUsed = true;
             heal(f, f, t.v(P20, "heal"), g.path().child(f, P20), false);
             combat.shield(f, f, P20, t.v(P20, "shield"), t.ticks(P20, "time"));
         }
-        if (l.snow < f.snowCap() && l.snowAt > 0 && l.snowAt <= now) {
-            l.snow++;
-            l.snowAt = l.snow == f.snowCap() ? 0 : now + f.snowInterval();
+        if (life.snow < f.snowCap() && life.snowAt > 0 && life.snowAt <= now) {
+            life.snow++;
+            life.snowAt = life.snow == f.snowCap() ? 0 : now + f.snowInterval();
         }
     }
 }

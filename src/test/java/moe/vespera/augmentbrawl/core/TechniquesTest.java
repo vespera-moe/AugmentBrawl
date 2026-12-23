@@ -44,19 +44,19 @@ class TechniquesTest extends Fixture {
         swing(a, b);
         advance(5);
         assertTrue(swing(a, b));
-        assertEquals(1, b.l.cuts.get(a.id()).stacks(g.now));
+        assertEquals(1, b.life.cuts.get(a.id()).stacks(g.now));
         advance(45);
         swing(a, b);
         advance(40);
         swing(a, b);
-        assertEquals(2, b.l.cuts.get(a.id()).stacks(g.now));
+        assertEquals(2, b.life.cuts.get(a.id()).stacks(g.now));
         advance(8);
         swing(a, b);
-        assertEquals(g.now + 60, b.l.cuts.get(a.id()).bleedUntil());
+        assertEquals(g.now + 60, b.life.cuts.get(a.id()).bleedUntil());
         double hp = b.hp();
         advance(20);
         assertEquals(hp - 2, b.hp(), 1e-6);
-        assertEquals(0, b.l.cuts.get(a.id()).stacks(g.now));
+        assertEquals(0, b.life.cuts.get(a.id()).stacks(g.now));
         a.spawn(a.pos(), g.now, false);
         advance(40);
         assertEquals(hp - 2, b.hp(), 1e-6);
@@ -87,14 +87,14 @@ class TechniquesTest extends Fixture {
         give(b, P31, S30);
         assertTrue(g.flights.bow(a, .8));
         advance(7);
-        assertEquals(0, b.l.drowsyUntil);
+        assertEquals(0, b.life.drowsyUntil);
         assertTrue(g.flights.bow(a, 1));
         advance(2);
-        assertTrue(b.l.drowsyUntil > g.now);
+        assertTrue(b.life.drowsyUntil > g.now);
         assertFalse(g.skills.drowsy(c, b));
         assertTrue(c.ready(G34, g.now));
         assertFalse(b.sleeping(g.now));
-        advance(b.l.drowsyUntil - g.now);
+        advance(b.life.drowsyUntil - g.now);
         assertTrue(b.sleeping(g.now));
         assertTrue(b.rooted(g.now));
         assertFalse(g.flights.holdBow(b, 25));
@@ -122,14 +122,14 @@ class TechniquesTest extends Fixture {
         pose(b, b.pos(), Z, Vec.ZERO, true, true, false);
         advance(t.ticks(G34, "time"));
         assertFalse(b.sleeping(g.now));
-        assertFalse(b.l.aimUntil > g.now);
-        assertNull(b.l.wellAnchor);
+        assertFalse(b.life.aimUntil > g.now);
+        assertNull(b.life.wellAnchor);
         advance(19);
-        assertFalse(b.l.aimUntil > g.now);
-        assertNull(b.l.wellAnchor);
+        assertFalse(b.life.aimUntil > g.now);
+        assertNull(b.life.wellAnchor);
         advance(1);
-        assertTrue(b.l.aimUntil > g.now);
-        assertNotNull(b.l.wellAnchor);
+        assertTrue(b.life.aimUntil > g.now);
+        assertNotNull(b.life.wellAnchor);
     }
 
     @Test
@@ -166,7 +166,7 @@ class TechniquesTest extends Fixture {
         assertTrue(g.flights.holdBow(a, 26));
         advance(2);
         assertTrue(a.remaining(G34, g.now) > 0);
-        assertTrue(b.l.drowsyUntil > g.now);
+        assertTrue(b.life.drowsyUntil > g.now);
     }
 
     @Test
@@ -174,23 +174,23 @@ class TechniquesTest extends Fixture {
         pose(b, 0, 0, 10);
         give(a, P33);
         a.holdingSword(false);
-        a.l.prev = a.pos();
+        a.life.prev = a.pos();
         for (int i = 1; i <= 3; i++) {
             pose(a, Z.times(i), Z, Z, true, false, true);
             advance(1);
         }
-        assertEquals(0, a.l.approach);
+        assertEquals(0, a.life.approach);
         a.holdingSword(true);
         for (int i = 2; i >= 0; i--) {
             pose(a, Z.times(i), Z.times(-1), Z.times(-1), true, false, true);
             advance(1);
         }
-        assertEquals(0, a.l.approach);
+        assertEquals(0, a.life.approach);
         for (int i = 1; i <= 3; i++) {
             pose(a, Z.times(i), Z, Z, true, false, true);
             advance(1);
         }
-        assertEquals(g.now + 40, a.l.rushUntil);
+        assertEquals(g.now + 40, a.life.rushUntil);
         assertEquals(3.5, g.flights.screen(a, b.eye(), 10), 1e-6);
         assertEquals(10, g.flights.screen(a, Z.times(7), 10), 1e-6);
         hit(b, a, 5);
@@ -240,7 +240,7 @@ class TechniquesTest extends Fixture {
     void movingOutOfTheDelayedSlashCanLetAThirdPlayerTakeIt() {
         freeForAll();
         give(a, P09);
-        a.l.echoUntil = 30;
+        a.life.echoUntil = 30;
         swing(a, b);
         pose(b, 1.1, 0, 2);
         advance(8);
@@ -255,7 +255,7 @@ class TechniquesTest extends Fixture {
         give(a, P09);
         pose(b, 2, 0, 0);
         pose(c, 5, 0, 0);
-        a.l.echoUntil = 30;
+        a.life.echoUntil = 30;
         swing(a, b);
         pose(b, 2, 0, 2);
         wallX = 3;

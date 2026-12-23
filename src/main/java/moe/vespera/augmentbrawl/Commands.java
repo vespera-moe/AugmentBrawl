@@ -34,6 +34,7 @@ final class Commands implements TabExecutor {
                     "start",
                     "stop");
     private static final List<String> ADMIN = List.of("practice", "give", "reload");
+    static final String GIVE_EXAMPLE = "/ab give " + Augment.S30.commandName();
 
     static void host(CommandSender p) {
         if (!p.hasPermission("brawl.host")) throw new IllegalArgumentException("호스트 권한이 필요합니다.");
@@ -167,17 +168,19 @@ final class Commands implements TabExecutor {
                     if (app.game == null || !app.game.practice())
                         throw new IllegalArgumentException("실험 경기에서만 사용할 수 있습니다.");
                     if (args.length < 2 || args.length > 3)
-                        throw new IllegalArgumentException("/ab give [참가자] <증강 ID>");
+                        throw new IllegalArgumentException("/ab give [참가자] <공백 없는 증강 이름>");
                     Player p = args.length == 3 ? online(args[1]) : player(s);
                     Augment a =
                             Augment.find(args[args.length - 1])
                                     .orElseThrow(
-                                            () -> new IllegalArgumentException("증강 ID를 확인하세요."));
+                                            () ->
+                                                    new IllegalArgumentException(
+                                                            "증강 이름을 붙여 쓰세요. 예시  " + GIVE_EXAMPLE));
                     if (!app.game.grant(p.getUniqueId(), a))
                         throw new IllegalArgumentException(
                                 "지급 불가 · 선택 중이거나 중복, 액티브 상한, 참가 여부를 확인하세요.");
                     app.arena.acquired(p, a);
-                    tell(p, "실험용  ＋ " + a.title + "  ·  " + a.name());
+                    tell(p, "실험용  ＋ " + a.title + "  ·  " + a.grade.label);
                 }
                 case "reload" -> {
                     app.settings.reload();
@@ -232,7 +235,7 @@ final class Commands implements TabExecutor {
             tell(s, "/ab save 이름   /ab preset 이름   /ab status");
         }
         if (s.hasPermission("brawl.admin"))
-            tell(s, "/ab practice 연습   /ab give S30 지급   /ab reload 다시 읽기");
+            tell(s, "/ab practice 연습   " + GIVE_EXAMPLE + " 지급   /ab reload 다시 읽기");
     }
 
     @Override
@@ -253,10 +256,10 @@ final class Commands implements TabExecutor {
                 case "assign" -> app.lobby.people().forEach(p -> list.add(p.getName()));
                 default -> {}
             }
-        if (admin && args[0].equals("give") && args.length <= 3) {
+        if (admin && args[0].equalsIgnoreCase("give") && args.length >= 2 && args.length <= 3) {
             if (args.length == 2 && app.game != null)
                 app.game.players().forEach(f -> list.add(f.name()));
-            for (Augment a : Augment.values()) list.add(a.name());
+            for (Augment a : Augment.values()) list.add(a.commandName());
         }
         if ((args.length == 2 && args[0].equals("team"))
                 || (args.length == 3 && host && args[0].equals("assign")))

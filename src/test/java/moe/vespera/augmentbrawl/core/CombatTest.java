@@ -130,11 +130,11 @@ class CombatTest extends Fixture {
     void fastSwordAndGrowth() {
         give(a, P24, P21, S03, G02);
         rules.set(HEALTH, 500);
-        b.l.hp = 500;
+        b.life.hp = 500;
         assertTrue(swing(a, b));
         assertEquals(12 * .45 * 1.225, a.dealt(), 1e-6);
         for (int i = 1; i < 100; i++) {
-            b.l.hp = 500;
+            b.life.hp = 500;
             advance(4);
             assertFalse(swing(a, b));
             advance(1);
@@ -150,7 +150,7 @@ class CombatTest extends Fixture {
         give(a, S05, G03, P03, G23);
         assertEquals(1, a.crit());
         assertEquals(2.1, a.critFactor(), 1e-8);
-        b.l.hp = 200;
+        b.life.hp = 200;
         for (int i = 0; i < 4; i++) {
             swing(a, b);
             advance(5);
@@ -163,7 +163,7 @@ class CombatTest extends Fixture {
         give(b, P14);
         give(a, S23, G16);
         give(c, G16);
-        a.l.hp = 50;
+        a.life.hp = 50;
         hit(c, b, 15);
         hit(a, b, 100);
         assertEquals(40, b.hp());
@@ -185,8 +185,8 @@ class CombatTest extends Fixture {
 
     @Test
     void supportsStopAtOneLevel() {
-        a.l.hp = 70;
-        c.l.hp = 80;
+        a.life.hp = 70;
+        c.life.hp = 80;
         g.combat.heal(c, a, 4, g.path(), false);
         g.combat.heal(d, c, 4, g.path(), false);
         hit(a, b, 110);
@@ -216,8 +216,8 @@ class CombatTest extends Fixture {
     @Test
     void overkillCannotInflateLifesteal() {
         give(a, S09, P06, G04);
-        a.l.hp = 50;
-        b.l.hp = 5;
+        a.life.hp = 50;
+        b.life.hp = 5;
         hit(a, b, 20);
         assertEquals(51, a.hp(), 1e-7);
     }
@@ -231,7 +231,7 @@ class CombatTest extends Fixture {
         g.fields.zone(b, P23, a.pos(), g.path().child(b, P23));
         hit(a, b, 40);
         assertEquals(80.5, b.hp(), 1e-7);
-        assertEquals(3.51, b.l.saved, 1e-7);
+        assertEquals(3.51, b.life.saved, 1e-7);
         advance(80);
         assertEquals(5.25, b.shield(), 1e-7);
     }
@@ -241,7 +241,7 @@ class CombatTest extends Fixture {
         give(b, P27, G26, P28);
         hit(a, b, 20);
         assertEquals(94.8, b.hp(), 1e-8);
-        assertEquals(.936, b.l.saved, 1e-8);
+        assertEquals(.936, b.life.saved, 1e-8);
         advance(80);
         assertEquals(3.5, b.shield(), 1e-8);
     }
@@ -252,10 +252,10 @@ class CombatTest extends Fixture {
         g.combat.shield(b, b, S24, 10, 80);
         hit(a, b, 20);
         assertEquals(90, b.hp());
-        assertEquals(3.6, b.l.saved, 1e-6);
+        assertEquals(3.6, b.life.saved, 1e-6);
         assertTrue(swing(b, a));
         assertEquals(84.4, a.hp(), 1e-6);
-        assertEquals(0, b.l.saved);
+        assertEquals(0, b.life.saved);
     }
 
     @Test

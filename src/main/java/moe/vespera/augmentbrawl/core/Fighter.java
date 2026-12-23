@@ -12,18 +12,12 @@ public final class Fighter {
     final Tuning t;
     final Rules rules;
     public final Loadout loadout = new Loadout();
-    final EnumMap<Augment, Integer> ready = new EnumMap<>(Augment.class);
-    int bellReady;
-    final Map<UUID, Integer> honeyReady = new HashMap<>();
-    final Map<UUID, Integer> rootReady = new HashMap<>();
-    final Map<Augment, Double> bySkill = new EnumMap<>(Augment.class);
-    int kills, assists, deaths, oreHits, ore, trees;
-    double ringHealth;
-    boolean contributedThisRound;
-    double dealt, received, restored;
-    boolean present = true, playing, phoenix;
-    int serial, respawnAt;
-    Life l = new Life();
+    final MatchProgress progress = new MatchProgress();
+    RoundState round = new RoundState(false);
+    Life life = new Life();
+    boolean present = true;
+    // The generation counter belongs to the fighter, so an old task cannot match a later life.
+    int serial;
     private Vec pos = Vec.ZERO;
     private Vec direction = new Vec(0, 0, 1);
     Vec move = Vec.ZERO;
@@ -63,23 +57,23 @@ public final class Fighter {
     }
 
     public boolean playing() {
-        return playing && present;
+        return round.playing && present;
     }
 
     public boolean alive() {
-        return playing() && l.hp > 0;
+        return playing() && life.hp > 0;
     }
 
     public boolean protectedFromHits(int now) {
-        return now < l.safe || now < l.phoenixSafe;
+        return now < life.safe || now < life.phoenixSafe;
     }
 
     public boolean rooted(int now) {
-        return l.root > now || sleeping(now);
+        return life.root > now || sleeping(now);
     }
 
     public boolean sleeping(int now) {
-        return l.asleepUntil > now;
+        return life.asleepUntil > now;
     }
 
     public double bodyRadius() {
@@ -101,18 +95,18 @@ public final class Fighter {
     /** True once when the equipped sword has actually finished a charge. */
     public boolean chargeCompleted(float fraction) {
         boolean ready = swordInHand && !has(P24) && fraction >= .999;
-        boolean completed = ready && l.charging;
-        l.charging = swordInHand && !has(P24) && !ready;
-        l.fullSword = ready;
+        boolean completed = ready && life.charging;
+        life.charging = swordInHand && !has(P24) && !ready;
+        life.fullSword = ready;
         return completed;
     }
 
     public Readout feedback() {
-        return l.feedback;
+        return life.feedback;
     }
 
     public boolean hasted(int now) {
-        for (int until : l.haste.values()) if (until > now) return true;
+        for (int until : life.haste.values()) if (until > now) return true;
         return false;
     }
 
@@ -121,43 +115,43 @@ public final class Fighter {
     }
 
     public int kills() {
-        return kills;
+        return progress.kills;
     }
 
     public int assists() {
-        return assists;
+        return progress.assists;
     }
 
     public int deaths() {
-        return deaths;
+        return progress.deaths;
     }
 
     public int score() {
-        return kills * rules.get(KILL) + assists * rules.get(ASSIST);
+        return kills() * rules.get(KILL) + assists() * rules.get(ASSIST);
     }
 
     public double dealt() {
-        return dealt;
+        return progress.dealt();
     }
 
     public double received() {
-        return received;
+        return progress.received;
     }
 
     public double healed() {
-        return restored;
+        return progress.restored;
     }
 
     public int growth() {
-        return ore;
+        return progress.ore();
     }
 
     public int trees() {
-        return trees;
+        return progress.trees();
     }
 
     public double ringHealth() {
-        return ringHealth;
+        return progress.ringHealth();
     }
 
     public double giantDamage() {
@@ -168,15 +162,15 @@ public final class Fighter {
         return ready(P01, now)
                 && swordInHand
                 && grounded
-                && (has(P24) ? l.giantHits >= t.count(P01, "hits") - 1 : l.fullSword);
+                && (has(P24) ? life.giantHits >= t.count(P01, "hits") - 1 : life.fullSword);
     }
 
     public Map<Augment, Double> skillDamage() {
-        return Map.copyOf(bySkill);
+        return progress.skillDamage();
     }
 
     public double hp() {
-        return l.hp;
+        return life.hp;
     }
 
     public Vec pos() {
@@ -192,19 +186,19 @@ public final class Fighter {
     }
 
     public int snow() {
-        return l.snow;
+        return life.snow;
     }
 
     public int jumps() {
-        return l.jumps;
+        return life.jumps;
     }
 
     public int respawnIn(int now) {
-        return Math.max(0, respawnAt - now);
+        return Math.max(0, round.respawnAt - now);
     }
 
     public int snowIn(int now) {
-        return l.snowAt == 0 ? 0 : Math.max(0, l.snowAt - now);
+        return life.snowAt == 0 ? 0 : Math.max(0, life.snowAt - now);
     }
 
     public int snowCap() {
@@ -221,7 +215,7 @@ public final class Fighter {
 
     public double shield() {
         double total = 0;
-        for (var s : l.shields) total += s.amount;
+        for (var s : life.shields) total += s.amount;
         return total;
     }
 
@@ -230,16 +224,16 @@ public final class Fighter {
                 + add(S01, "hp")
                 + add(G01, "hp")
                 + add(P01, "hp")
-                + ore * t.v(P21, "hp")
-                + ringHealth;
+                + growth() * t.v(P21, "hp")
+                + ringHealth();
     }
 
     public double sword() {
-        return rules.get(SWORD) + add(S02, "attack") + ore * t.v(P21, "attack");
+        return rules.get(SWORD) + add(S02, "attack") + growth() * t.v(P21, "attack");
     }
 
     public double arrow() {
-        return rules.get(ARROW) + ore * t.v(P21, "attack");
+        return rules.get(ARROW) + growth() * t.v(P21, "attack");
     }
 
     public double haste() {
@@ -290,14 +284,14 @@ public final class Fighter {
                 1
                         + (add(P04, "speed")
                                         - add(P01, "penalty")
-                                        - (l.haste.getOrDefault(G01, 0) > now
+                                        - (life.haste.getOrDefault(G01, 0) > now
                                                 ? 0
                                                 : add(G01, "penalty"))
                                         + (grounded ? add(S04, "speed") : 0))
                                 / 100.0;
-        for (var entry : l.haste.entrySet())
+        for (var entry : life.haste.entrySet())
             if (entry.getValue() > now) factor += t.pct(entry.getKey(), "speed");
-        return Math.clamp(factor * (l.slowUntil > now ? 1 - l.slow : 1), .05, 4);
+        return Math.clamp(factor * (life.slowUntil > now ? 1 - life.slow : 1), .05, 4);
     }
 
     double add(Augment a, String key) {
@@ -305,13 +299,13 @@ public final class Fighter {
     }
 
     public int remaining(Augment a, int now) {
-        int until = ready.getOrDefault(a, 0);
-        if (a == P29) until = Math.max(until, l.born + rules.seconds(REWIND_LOCK));
+        int until = round.readyAt(a);
+        if (a == P29) until = Math.max(until, life.born + rules.seconds(REWIND_LOCK));
         return Math.max(0, until - now);
     }
 
     public boolean pearlInFlight() {
-        return l.throwing;
+        return life.throwing;
     }
 
     int regenerationDelay() {
@@ -324,12 +318,12 @@ public final class Fighter {
 
     boolean trigger(Augment a, int now) {
         if (!ready(a, now)) return false;
-        ready.put(a, now + t.cd(a));
+        round.lockUntil(a, now + t.cd(a));
         return true;
     }
 
     void haste(Augment a, int until) {
-        l.haste.put(a, until);
+        life.haste.put(a, until);
     }
 
     public void pose(
@@ -353,165 +347,23 @@ public final class Fighter {
         pos = p;
     }
 
-    void newRound(boolean participant, boolean resetPhoenix) {
-        contributedThisRound = false;
-        ready.clear();
-        rootReady.clear();
-        bellReady = 0;
-        honeyReady.clear();
-        if (resetPhoenix) phoenix = false;
-        playing = participant;
-        respawnAt = 0;
-        l = new Life();
+    void startRound(boolean participant) {
+        round = new RoundState(participant);
+        life = new Life();
+    }
+
+    void startRematch(boolean participant) {
+        // A simultaneous knockout restarts overtime without granting a second Phoenix.
+        boolean spent = round.phoenixSpent;
+        startRound(participant);
+        round.phoenixSpent = spent;
     }
 
     void spawn(Vec start, int now, boolean respawn) {
-        l = new Life();
         serial++;
-        respawnAt = 0;
+        round.respawnAt = 0;
         pose(start, Vec.ZERO.minus(start).horizontal().unit(), Vec.ZERO, true, false, false, 1.62);
-        l.hp = maxHealth();
+        life = new Life(this, start, now, respawn);
         if (has(S01) && !respawn) feedback().highlight(now, t.v(S01, "hp"));
-        l.snow = snowCap();
-        l.jumps = maxJumps();
-        l.born = now;
-        l.lastFight = now;
-        l.lastHealthLoss = now;
-        l.safe = respawn ? now + rules.seconds(PROTECTION) : 0;
-        l.prev = start;
-        l.high = start.y();
-        l.record(now, pos, l.hp);
-    }
-
-    /** Keep fractional ticks for consecutive P24 hits so 10% and 20% remain distinct at 20 TPS. */
-    record SwordLock(int hitAt, double deadline) {
-        static int ceilTick(double tick) {
-            // Floating point noise near exact tick boundaries must not add an extra tick.
-            return (int) Math.ceil(tick - 1e-8);
-        }
-
-        int readyAt() {
-            return ceilTick(deadline);
-        }
-    }
-
-    /** Replaced atomically on every spawn. No cross-life marks, contributors or rewind frames. */
-    static final class Life {
-        double hp,
-                high,
-                sprintRun,
-                slow,
-                saved,
-                helmet,
-                damageStorm,
-                damageWell,
-                damageGolem,
-                healing;
-        int born,
-                safe,
-                phoenixSafe,
-                root,
-                slowUntil,
-                snow,
-                snowAt,
-                jumps,
-                lastFight,
-                lastHealthLoss;
-        int crouchStart = -1,
-                sprintEnd = -200,
-                aimUntil,
-                chargeUntil,
-                lastHoney = -200,
-                meleeAt = -200;
-        int lastSwap = -200,
-                every4,
-                shieldHits,
-                giantHits,
-                arrowHits,
-                twilightHits,
-                returnUntil,
-                shellUntil,
-                narrowUntil,
-                echoUntil,
-                echoExpire,
-                helmetUntil,
-                wolfUntil,
-                comboType,
-                holdStill = -1;
-        boolean wasGround = true,
-                wasSprint,
-                wasCrouch,
-                regenStarted,
-                engaged,
-                hibernateUsed,
-                firstSnow,
-                landed,
-                allowBoost,
-                throwing;
-        // Short-lived combat state belongs to this life only.
-        int planted,
-                stepUntil,
-                parryUntil,
-                parryNext,
-                smashUntil,
-                contactTick = -200,
-                drawFrom,
-                drawUntil,
-                rushUntil,
-                asleepUntil,
-                awakeUntil,
-                drowsyUntil,
-                fairyUntil,
-                breachNext;
-        double approach;
-        boolean windBreak, charging, fullSword, sprintNotified, giantShown;
-        Vec wellAnchor;
-        Path fairy;
-        long fairyKey;
-        Techniques.WallCheck wall;
-        final Map<UUID, Techniques.Cuts> cuts = new HashMap<>();
-        final Readout feedback = new Readout();
-        Vec prev;
-        final Map<UUID, SwordLock> fast = new HashMap<>();
-        final Map<UUID, Integer> immune = new HashMap<>(),
-                repeat = new HashMap<>(),
-                swordMarks = new HashMap<>(),
-                arrowMarks = new HashMap<>(),
-                control = new HashMap<>(),
-                aid = new HashMap<>(),
-                lightning = new HashMap<>();
-        final Map<UUID, Deque<Sample>> damage = new HashMap<>(), storm = new HashMap<>();
-        final Map<UUID, Deque<Integer>> third = new HashMap<>();
-        final List<Shield> shields = new ArrayList<>();
-        final EnumMap<Augment, Integer> haste = new EnumMap<>(Augment.class);
-        final Frame[] history = new Frame[61];
-
-        void record(int now, Vec p, double hp) {
-            history[now % history.length] = new Frame(p, hp, now);
-        }
-
-        Frame past(int now) {
-            int target = Math.max(born, now - 60);
-            Frame frame = history[target % history.length];
-            return frame != null && frame.tick() == target ? frame : null;
-        }
-    }
-
-    record Sample(int tick, double amount) {}
-
-    record Frame(Vec pos, double hp, int tick) {}
-
-    static final class Shield {
-        final Fighter owner;
-        final Augment skill;
-        double amount;
-        int expires;
-
-        Shield(Fighter owner, Augment skill, double amount, int expires) {
-            this.owner = owner;
-            this.skill = skill;
-            this.amount = amount;
-            this.expires = expires;
-        }
     }
 }

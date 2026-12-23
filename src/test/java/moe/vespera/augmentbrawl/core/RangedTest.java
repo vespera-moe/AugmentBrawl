@@ -187,14 +187,14 @@ class RangedTest extends Fixture {
         advance(3);
         assertEquals(3, impacts.size());
         assertEquals(1, warnings);
-        assertEquals(1, a.oreHits);
+        assertEquals(1, a.progress.oreHits());
         assertEquals(100 - 12 * .45 * 1.25 * (.8 + .35), b.hp(), 1e-6);
         advance(t.ticks(P11, "delay"));
         double direct = 12 * .45 * 1.25 * (.8 + .35 + .55 * .8);
         assertEquals(100 - direct, b.hp(), 1e-6);
         advance(30);
         assertEquals(100 - direct - 4 * 3 * 1.15, b.hp(), 1e-6);
-        assertEquals(1, a.oreHits);
+        assertEquals(1, a.progress.oreHits());
         assertEquals(100, c.hp());
         assertEquals(100, a.hp());
         assertEquals(3, impacts.size());
@@ -271,14 +271,14 @@ class RangedTest extends Fixture {
         advance(5);
         assertEquals(100 - 12 * .6, a.hp(), 1e-6);
         assertEquals(100, c.hp());
-        assertEquals(0, b.oreHits);
+        assertEquals(0, b.progress.oreHits());
         assertEquals(0, warnings);
         assertTrue(impacts.isEmpty());
         assertEquals(1, events.size());
         assertEquals(G32, events.getFirst().skill());
         assertTrue(events.getFirst().projectile());
         assertEquals(0, moves);
-        assertTrue(a.l.immune.isEmpty());
+        assertTrue(a.life.immune.isEmpty());
         advance(24);
         assertFalse(g.flights.blade(b));
         advance(1);
@@ -286,7 +286,7 @@ class RangedTest extends Fixture {
         // P24 still has an independent melee cooldown and damage calculation.
         assertTrue(swing(b, a));
         advance(2);
-        assertEquals(1, b.oreHits);
+        assertEquals(1, b.progress.oreHits());
         assertTrue(a.hp() < 100 - 2 * 12 * .6);
     }
 

@@ -18,7 +18,7 @@
 Commands and menus → Lobby / Settings → Game → Draft / Loadout
 Player input       → Inputs / Kit     → Battle
                                          ├─ Motion / Flights / ArrowRain / Fields
-                                         └─ Combat → Defenses / OnHit
+                                         └─ Combat → WeaponHits / Defenses / OnHit
                                                         ↓
                      PaperArena ←───────────────── Arena interface
                        ├─ Terrain / GroundEffects / TerrainLedger
@@ -28,7 +28,11 @@ Player input       → Inputs / Kit     → Battle
 
 The base package is [moe.vespera.augmentbrawl](../src/main/java/moe/vespera/augmentbrawl/). The [core](../src/main/java/moe/vespera/augmentbrawl/core/) package owns the rules. For Machine Gun, `Flights.holdBow` receives draw ticks. `Volley` shares per-target records across projectiles from one shot. `Combat` resolves defenses and HP loss. `PaperArena` requests effects with shooter identity and `EffectAudience` applies filters and budgets per viewer.
 
-`ArrowVisuals` tracks each viewer’s client-side arrows. `ArrowPackets` uses Paper 1.21.11 server classes to send the vanilla model, position, rotation and velocity. Only `Flights` and `ArrowRain` determine impacts. On a protocol error, the match keeps its trails and combat rules. When updating Paper, check outgoing arrows, the pause and turn on P11, vertical rain and cleanup on a real server.
+[Development workflow](../.agents/README.md) · [State ownership and call paths](../.agents/architecture.md)
+
+Each `Fighter` owns three kinds of state. `MatchProgress` keeps scores and growth. `RoundState` keeps cooldowns across respawns and resets each round. A fresh `Life` replaces shields, marks and position history on spawn. `WeaponHits` calculates direct sword and bow bonuses before `Combat.impact` resolves defenses, HP loss and survival.
+
+`ArrowVisuals` tracks each viewer’s client-side arrows. `ArrowPackets` uses Paper 1.21.11 server classes to send the vanilla model, position, rotation and velocity. Only `Flights` and `ArrowRain` determine impacts. On a protocol error, the match keeps its trails and combat rules. When updating Paper, check outgoing arrows, the pause and turn on Rewinding Bowstring, vertical rain and cleanup on a real server.
 
 ## Invariants for contributors and coding agents
 
@@ -36,7 +40,7 @@ The base package is [moe.vespera.augmentbrawl](../src/main/java/moe/vespera/augm
 | --- | --- | --- |
 | Match | `Game` copies `Rules` and `Tuning` at start. | Final ties, simultaneous deaths, departures and practice isolation |
 | Reactions | `Path` tracks owner and augment pairs on the current branch. `Battle.react` queues reactions. | Prevent self-recursion while allowing new attacks and other owners. |
-| Projectiles | `Volley` tracks outbound, return, explosion and target counts separately. | Combine P11, P25, P31 and P32. Check release, duplicate explosions and damage caps. |
+| Projectiles | `Volley` tracks outbound, return, explosion and target counts separately. | Combine Rewinding Bowstring, Fan Bow, Machine Gun and Fireworks Expert. Check release, duplicate explosions and damage caps. |
 | Terrain | Track original blocks and overlapping expiration. Show safe blocks to allies. | Reverse expiration order and compare enemy and friendly jumps. |
 | Cooldowns | `Cooldown` reads combat deadlines and readiness conditions. | Same and different targets, respawn, next round and pack refusal |
 | Sightlines | `ShotSight` tests points and segments during the shooter’s own visuals. | Shared positions, turning, vertical shots, summons, hostile attacks and warnings |
@@ -46,7 +50,7 @@ The base package is [moe.vespera.augmentbrawl](../src/main/java/moe/vespera/augm
 
 One match runs per server. YAML under `plugins/AugmentBrawl/` holds rules and card values. Presets store lobby combinations. `Reports` writes finished matches and statistics as JSON under `results/`. No external database or Redis service is required. Keep real player records out of source and releases.
 
-Arena ownership checks compare `arena-id` with the world marker. Player persistent data stores the original state. Restoring a player after a restart cannot resume the match. Back up player data, worlds and plugin settings together.
+Arena ownership checks compare `arena-foundry-id` with the world marker. Player persistent data stores the original state. Restoring a player after a restart cannot resume the match. Back up player data, worlds and plugin settings together.
 
 ## Add an augment
 
@@ -54,7 +58,7 @@ Arena ownership checks compare `arena-id` with the world marker. Player persiste
 2. Check units and limits in [Tuning.java](../src/main/java/moe/vespera/augmentbrawl/core/Tuning.java) and missing-field migration in [Settings.java](../src/main/java/moe/vespera/augmentbrawl/Settings.java). Preserve operator overrides.
 3. Start with `Motion` for movement, `Combat` and `OnHit` for hits, `Flights` for projectiles or `Fields` for area effects. Forward owner and cause path through reactions.
 4. Check deadlines, per-target limits and death or round resets. Update `Cooldown`, `CooldownHud`, the collection and [icon generator](../src/icons/java/). Refresh `docs/images/augments.png` from `build/icons/icons.png` when artwork changes.
-5. Add an English row to [reference-en.txt](../tools/reference-en.txt) using `ID|Name|Effect` with numeric placeholders such as `{cd}`. Options use `ENUM_NAME|Label` followed by choice labels in numeric order. Run `./gradlew writeReference`. [Reference.java](../tools/Reference.java) builds both tables from game defaults.
+5. Add an English row to [reference-en.txt](../tools/reference-en.txt) using `ID|Name|Effect` with numeric placeholders such as `{cd}`. Options use `ENUM_NAME|Label` followed by choice labels in numeric order. Refer to other cards by name in descriptions. Run `./gradlew writeReference`. [Reference.java](../tools/Reference.java) builds both tables from game defaults.
 6. Add regression tests. Update both language editions and patch notes. Use English Conventional Commits such as `fix(combat): prevent duplicate return hits`. Keep English at `README.md` and `docs/*.md` and Korean at `README.ko.md` and `docs/ko/*.md`. Follow the [release guide](release.md) for version changes.
 
 ## Verification

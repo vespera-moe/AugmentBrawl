@@ -11,12 +11,47 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 /** Renders the same descriptions, option names and numbers the plugin presents to the host. */
 public final class Reference {
     public static void main(String[] args) throws IOException {
         check(args[0], Path.of("docs/reference.md"), english(args[1]));
         check(args[0], Path.of("docs/ko/reference.md"), korean(args[1]));
+        if (args[0].equals("verifyReference")) verifyGuides();
+    }
+
+    // Player-facing guides use names. Stable machine keys stay in the catalog and config.
+    private static final Pattern CARD_CODE =
+            Pattern.compile("(?<![a-z0-9])[sgp][0-9]{2}(?![a-z0-9])", Pattern.CASE_INSENSITIVE);
+    private static final Pattern GIVE =
+            Pattern.compile("`/ab\\s+give\\s+([^`]*)`", Pattern.CASE_INSENSITIVE);
+
+    private static void verifyGuides() throws IOException {
+        verifyGuide(Path.of("README.md"));
+        verifyGuide(Path.of("README.ko.md"));
+        try (var paths = Files.walk(Path.of("docs"))) {
+            for (var file : paths.filter(p -> p.toString().endsWith(".md")).sorted().toList())
+                verifyGuide(file);
+        }
+    }
+
+    private static void verifyGuide(Path file) throws IOException {
+        int line = 0;
+        for (String text : Files.readAllLines(file)) {
+            line++;
+            var code = CARD_CODE.matcher(text);
+            if (code.find())
+                throw new IllegalStateException(
+                        file + ":" + line + " Use the augment name in place of " + code.group());
+            var example = GIVE.matcher(text);
+            while (example.find()) {
+                String[] args = example.group(1).strip().split("\\s+");
+                if (args.length > 2 || Augment.find(args[args.length - 1]).isEmpty())
+                    throw new IllegalStateException(
+                            file + ":" + line + " Invalid practice example " + example.group());
+            }
+        }
     }
 
     private static void check(String task, Path file, String content) throws IOException {
@@ -53,17 +88,16 @@ public final class Reference {
                 .append("[Guides](README.md) · [Balance](balance.md) · [Patch history](patches.md)\n\n")
                 .append("A fresh server starts with ").append(Augment.values().length)
                 .append(" augments and ").append(Option.values().length)
-                .append(" settings. Saved YAML values take precedence. Use IDs in commands. ")
-                .append("English names describe the Korean cards in the game.\n\n")
+                .append(" settings. Saved YAML values take precedence. ")
+                .append("Use the Korean name without spaces in practice commands. For example, `/ab give 되감는활시위` grants Rewinding Bowstring.\n\n")
                 .append("[Silver](#silver) · [Gold](#gold) · [Prism](#prism) · [Match settings](#match-settings)\n\n")
                 .append("## Augment settings\n\n")
-                .append("Each ID in `augments.yml` starts with `enabled: true`. Times are in seconds. ")
-                .append("Write `key=value` entries as `key: value` in YAML. ")
-                .append("Run `./gradlew writeReference` to update both languages.\n");
+                .append("In `augments.yml`, find a card by the Korean name in its comment. Keep the section key intact. All cards start with `enabled: true`. Times are in seconds. ")
+                .append("Write `key=value` entries as `key: value` in YAML.\n");
         for (Augment.Grade grade : Augment.Grade.values()) {
             var cards = Arrays.stream(Augment.values()).filter(a -> a.grade == grade).toList();
             out.append("\n## ").append(label(grade)).append("\n\n").append(cards.size())
-                    .append(" augments\n\n| ID | Augment | Type | Effect | Defaults |\n")
+                    .append(" augments\n\n| Augment | In-game name | Type | Effect | Defaults |\n")
                     .append("| --- | --- | --- | --- | --- |\n");
             for (Augment card : cards) {
                 String[] entry = take(entries, card.name(), 3);
@@ -76,7 +110,7 @@ public final class Reference {
                 }
                 if (effect.contains("{") || effect.contains("}"))
                     throw new IllegalArgumentException("Unknown English placeholder for " + card);
-                row(out, tick(card.name()), entry[1], label(card.kind), effect, defaults.toString());
+                row(out, entry[1], card.title, label(card.kind), effect, defaults.toString());
             }
         }
         out.append("\n## Match settings\n\nUse integers in `config.yml`. ")
@@ -108,15 +142,14 @@ public final class Reference {
                 .append(" 기본 수치표\n\n")
                 .append("[English](../reference.md) · **한국어**\n\n")
                 .append("[문서 목차](README.md) · [계산 예시와 수치 변경](balance.md) · [패치 이력](patches.md)\n\n")
-                .append("새 서버에서 생성되는 증강 ")
+                .append("새 서버에는 증강 ")
                 .append(Augment.values().length)
                 .append("종과 경기 설정 ")
                 .append(Option.values().length)
-                .append("개의 기본값이다. 기존 서버는 저장된 설정이 우선한다. ")
-                .append("표를 갱신하려면 코드 수정 후 `./gradlew writeReference`를 실행한다.\n\n")
+                .append("개가 있다. 기존 서버는 저장된 설정이 우선한다. 연습 명령에는 `/ab give 되감는활시위`처럼 증강 이름을 붙여 쓴다.\n\n")
                 .append("[실버](#실버) · [골드](#골드) · [프리즘](#프리즘) · [경기 설정](#경기-설정)\n\n")
                 .append("## 증강 설정\n\n")
-                .append("`augments.yml`의 첫 단계 키는 ID다. 각 항목에는 아래 숫자 외에 `enabled: true`가 있다. ")
+                .append("`augments.yml`에서는 주석에 적힌 증강 이름을 찾고 항목의 키는 그대로 둔다. 모든 증강은 기본적으로 `enabled: true`로 켜져 있다. ")
                 .append(
                         "시간은 초 단위다. 표의 `key=value`는 키와 값을 함께 읽기 위한 표기다. 실제 YAML에서는 `key: value`로 작성한다.\n");
         for (Augment.Grade grade : Augment.Grade.values()) {
@@ -127,13 +160,12 @@ public final class Reference {
                     .append(cards.size())
                     .append("종\n\n")
                     .append(
-                            "| ID | 증강 | 유형 | 기본 효과 | 조절 키와 기본값 |\n| --- | --- | --- | --- | --- |\n");
+                            "| 증강 | 유형 | 기본 효과 | 조절 키와 기본값 |\n| --- | --- | --- | --- |\n");
             for (Augment card : cards) {
                 StringJoiner values = new StringJoiner(" ");
                 card.defaults.forEach((key, value) -> values.add(tick(key + "=" + number(value))));
                 row(
                         out,
-                        tick(card.name()),
                         card.title,
                         card.kind.label,
                         tuning.description(card),

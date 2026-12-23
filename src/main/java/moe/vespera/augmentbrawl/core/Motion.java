@@ -25,113 +25,115 @@ public final class Motion {
 
     public void jump(Fighter f, boolean air) {
         if (!f.alive() || f.rooted(g.now)) return;
-        var l = f.l;
+        var life = f.life;
         if (air) {
-            if (f.grounded || l.jumps <= 0) return;
-            l.jumps--;
+            if (f.grounded || life.jumps <= 0) return;
+            life.jumps--;
             Vec v = forward(f).times(.26).up(.47);
             g.arena.velocity(f, v, REPLACE);
             g.arena.cue(JUMP, f.pos());
         } else {
-            double boost = f.has(S11) && l.sprintRun >= t.v(S11, "sprint") ? t.v(S11, "boost") : 0;
-            if (l.stepUntil > g.now) {
+            double boost =
+                    f.has(S11) && life.sprintRun >= t.v(S11, "sprint") ? t.v(S11, "boost") : 0;
+            if (life.stepUntil > g.now) {
                 boost = Math.max(boost, t.v(S14, "boost"));
-                l.stepUntil = 0;
+                life.stepUntil = 0;
             }
             if (boost > 0) {
                 g.arena.velocity(f, forward(f).times(.115 * boost), ADD);
                 g.arena.cue(BOOST, f.pos());
-                l.sprintRun = 0;
+                life.sprintRun = 0;
             }
         }
     }
 
     void tick(Fighter f) {
         int now = g.now;
-        var l = f.l;
-        double moved = f.pos().horizontal().distance(l.prev.horizontal());
+        var life = f.life;
+        double moved = f.pos().horizontal().distance(life.prev.horizontal());
         if (f.has(S06)) {
-            l.planted = f.grounded && moved < .015 && f.move.length() < .05 ? l.planted + 1 : 0;
-            if (l.planted == t.ticks(S06, "charge") && f.ready(S06, now))
+            life.planted =
+                    f.grounded && moved < .015 && f.move.length() < .05 ? life.planted + 1 : 0;
+            if (life.planted == t.ticks(S06, "charge") && f.ready(S06, now))
                 g.arena.signal(f, S06, f.pos());
         }
         if (moved > 2) moved = 0;
         if (f.grounded) {
-            l.jumps = f.maxJumps();
-            if (!l.wasGround) landed(f, l.high - f.pos().y());
+            life.jumps = f.maxJumps();
+            if (!life.wasGround) landed(f, life.high - f.pos().y());
             if (f.has(S14)
-                    && l.wasGround
-                    && f.pos().y() - l.prev.y() > .55
+                    && life.wasGround
+                    && f.pos().y() - life.prev.y() > .55
                     && f.trigger(S14, now)) {
-                l.stepUntil = now + t.ticks(S14, "time");
+                life.stepUntil = now + t.ticks(S14, "time");
                 g.arena.cue(BOOST, f.pos());
             }
-            l.high = f.pos().y();
+            life.high = f.pos().y();
         } else {
-            l.high = Math.max(l.high, f.pos().y());
+            life.high = Math.max(life.high, f.pos().y());
             if (f.has(G06) && f.move.length() > .1 && !f.rooted(now)) {
-                Vec momentum = f.pos().minus(l.prev).horizontal();
+                Vec momentum = f.pos().minus(life.prev).horizontal();
                 if (momentum.length() > .015 && momentum.unit().dot(forward(f)) < .95)
                     g.arena.velocity(f, forward(f).times(.025 * t.pct(G06, "control")), ADD);
             }
         }
         if (f.grounded && f.sprinting) {
-            if (f.has(S04) && !l.sprintNotified && moved > .01) {
+            if (f.has(S04) && !life.sprintNotified && moved > .01) {
                 g.arena.signal(f, S04, f.pos());
-                l.sprintNotified = true;
+                life.sprintNotified = true;
             }
-            l.sprintRun += moved;
-            if (f.has(P09) && l.sprintRun >= t.v(P09, "sprint") && f.ready(P09, now)) {
-                l.echoUntil = now + t.ticks(P09, "window");
-                l.sprintRun = 0;
+            life.sprintRun += moved;
+            if (f.has(P09) && life.sprintRun >= t.v(P09, "sprint") && f.ready(P09, now)) {
+                life.echoUntil = now + t.ticks(P09, "window");
+                life.sprintRun = 0;
             }
-            if (f.has(G28) && moved > .04 && now - l.lastHoney >= 4) {
-                l.lastHoney = now;
-                g.fields.zone(f, G28, l.prev, g.path().child(f, G28));
+            if (f.has(G28) && moved > .04 && now - life.lastHoney >= 4) {
+                life.lastHoney = now;
+                g.fields.zone(f, G28, life.prev, g.path().child(f, G28));
             }
         } else {
-            l.sprintRun = 0;
-            if (l.wasSprint) l.sprintEnd = now;
+            life.sprintRun = 0;
+            if (life.wasSprint) life.sprintEnd = now;
         }
         if (f.sneaking && !f.sleeping(now)) {
-            if (!l.wasCrouch) l.crouchStart = now;
-            if (f.grounded && !l.wasCrouch && now - l.sprintEnd <= 5 && f.trigger(G14, now)) {
-                l.narrowUntil = now + t.ticks(G14, "time");
+            if (!life.wasCrouch) life.crouchStart = now;
+            if (f.grounded && !life.wasCrouch && now - life.sprintEnd <= 5 && f.trigger(G14, now)) {
+                life.narrowUntil = now + t.ticks(G14, "time");
                 g.arena.cue(GUARD, f.pos().up(.65));
             }
-            if (f.has(G11) && now - l.crouchStart >= t.ticks(G11, "charge"))
-                l.aimUntil = now + t.ticks(G11, "window");
+            if (f.has(G11) && now - life.crouchStart >= t.ticks(G11, "charge"))
+                life.aimUntil = now + t.ticks(G11, "window");
             if (f.has(P12) && f.ready(P12, now)) {
                 if (!f.grounded || moved > .015) {
-                    l.holdStill = -1;
-                    l.wellAnchor = null;
+                    life.holdStill = -1;
+                    life.wellAnchor = null;
                 } else {
-                    if (l.holdStill < 0) l.holdStill = now;
-                    if (l.wellAnchor == null && now - l.holdStill >= t.ticks(P12, "charge")) {
-                        l.wellAnchor = f.pos();
+                    if (life.holdStill < 0) life.holdStill = now;
+                    if (life.wellAnchor == null && now - life.holdStill >= t.ticks(P12, "charge")) {
+                        life.wellAnchor = f.pos();
                         g.arena.signal(f, P12, f.pos());
                     }
-                    if (l.wellAnchor != null
-                            && (now - l.holdStill - t.ticks(P12, "charge")) % 8 == 0
-                            && now - l.holdStill > t.ticks(P12, "charge"))
-                        g.arena.signal(f, P12, l.wellAnchor);
+                    if (life.wellAnchor != null
+                            && (now - life.holdStill - t.ticks(P12, "charge")) % 8 == 0
+                            && now - life.holdStill > t.ticks(P12, "charge"))
+                        g.arena.signal(f, P12, life.wellAnchor);
                 }
             }
         } else {
-            if (l.wellAnchor != null
+            if (life.wellAnchor != null
                     && f.grounded
                     && !f.sleeping(now)
-                    && f.pos().distance(l.wellAnchor) < .08
+                    && f.pos().distance(life.wellAnchor) < .08
                     && f.trigger(P12, now))
-                g.fields.zone(f, P12, l.wellAnchor, g.path().child(f, P12));
-            l.wellAnchor = null;
-            l.crouchStart = -1;
-            l.holdStill = -1;
+                g.fields.zone(f, P12, life.wellAnchor, g.path().child(f, P12));
+            life.wellAnchor = null;
+            life.crouchStart = -1;
+            life.holdStill = -1;
         }
-        l.wasGround = f.grounded;
-        l.wasSprint = f.sprinting;
-        l.wasCrouch = f.sneaking && !f.sleeping(now);
-        l.prev = f.pos();
+        life.wasGround = f.grounded;
+        life.wasSprint = f.sprinting;
+        life.wasCrouch = f.sneaking && !f.sleeping(now);
+        life.prev = f.pos();
     }
 
     private void landed(Fighter f, double fall) {
@@ -194,7 +196,7 @@ public final class Motion {
             case P30 -> {
                 Vec target = ground(f, t.v(P30, "range"));
                 if (target == null) return Result.INVALID;
-                f.l.safe = 0;
+                f.life.safe = 0;
                 g.fields.zone(f, P30, target, g.path().child(f, P30));
             }
             default -> {
@@ -243,7 +245,7 @@ public final class Motion {
     }
 
     private boolean rewind(Fighter f) {
-        Fighter.Frame frame = f.l.past(g.now);
+        Life.Frame frame = f.life.past(g.now);
         if (frame == null) return false;
         Vec at = frame.pos();
         int mode = g.rules.get(REWIND);
@@ -256,7 +258,7 @@ public final class Motion {
         g.arena.link(P29, f.pos(), at);
         g.warp(f, at);
         double restore = Math.max(0, Math.min(t.v(P29, "heal"), frame.hp() - f.hp()));
-        f.l.hp = Math.min(f.maxHealth(), f.hp() + restore);
+        f.life.hp = Math.min(f.maxHealth(), f.hp() + restore);
         if (restore > 0) g.arena.cue(HEAL, at.up(1));
         return true;
     }

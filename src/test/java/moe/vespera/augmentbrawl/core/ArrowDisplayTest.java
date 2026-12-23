@@ -5,6 +5,8 @@ import static moe.vespera.augmentbrawl.core.Augment.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.*;
 
@@ -34,13 +36,95 @@ class ArrowDisplayTest extends Fixture {
         model(key, type, pos, velocity.unit());
     }
 
+    @ParameterizedTest
+    @CsvSource({"10, 10, 1.6, 5", "15, 15, 2.4, 8.25", "20, 20, 3.2, 12", "30, 20, 3.2, 12"})
+    void aimedBodyShotsUseDrawTimeForSpeedAndBowForceForDamage(
+            int ticks, int distance, double speed, double damage) {
+        // Paper supplies the bow's force curve, not the fraction of the draw completed.
+        float draw = ticks / 20f;
+        float force = Math.min(1f, (draw * draw + 2 * draw) / 3f);
+        pose(b, 0, 0, distance / 2.0);
+        Vec start = new Vec(0, 0, -distance / 2.0);
+        Vec aim = b.pos().up(.9).minus(start.up(1.62));
+        pose(a, start, aim, Vec.ZERO, true, false, false);
+        assertTrue(g.flights.bow(a, force));
+        assertEquals(speed, frames.getFirst().velocity().length(), 1e-6);
+        advance(10);
+        assertEquals(1, events.size());
+        assertEquals(100 - damage, b.hp(), 1e-6);
+        assertEquals(ticks >= 20, fullDrawTrails > 0);
+    }
+
+    @Test
+    void aFullDrawCanLeadAStrafingOpponentAtTwentyBlocks() {
+        // At 5 blocks/s the target has moved 1.75 blocks by the seventh tick.
+        pose(a, new Vec(0, 0, -10), new Vec(1.75, -.72, 20), Vec.ZERO, true, false, false);
+        pose(b, 0, 0, 10);
+        assertTrue(g.flights.bow(a, 1));
+        for (int tick = 1; tick <= 7; tick++) {
+            assertEquals(100, b.hp(), 1e-6);
+            pose(b, tick * .25, 0, 10);
+            advance(1);
+        }
+        assertEquals(88, b.hp(), 1e-6);
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void fasterPartialDrawDoesNotUnlockChargedAugments() {
+        give(a, P11, G34);
+        assertTrue(g.flights.bow(a, .6875));
+        advance(20);
+        assertEquals(1, events.size());
+        assertEquals(0, a.remaining(G34, g.now));
+        assertFalse(b.sleeping(g.now));
+        assertEquals(0, fullDrawTrails);
+    }
+
+    @Test
+    void aLongShotStillNeedsAnElevatedAim() {
+        pose(a, 0, 0, -12.5);
+        pose(b, 0, 0, 12.5);
+        pose(a, a.pos(), new Vec(0, -.72, 25), Vec.ZERO, true, false, false);
+        assertTrue(g.flights.bow(a, 1));
+        advance(12);
+        assertTrue(events.isEmpty());
+        assertEquals(0, g.flights.size());
+        pose(a, 0, 0, -12.5);
+        assertTrue(g.flights.bow(a, 1));
+        advance(10);
+        assertEquals(88, b.hp(), 1e-6);
+    }
+
+    @Test
+    void machineGunKeepsItsSpeedWithAndWithoutWindFletching() {
+        give(a, P31);
+        assertTrue(g.flights.holdBow(a, 7));
+        assertEquals(2.8, frames.getLast().velocity().length(), 1e-8);
+        advance(7);
+        give(a, G27);
+        assertTrue(g.flights.holdBow(a, 14));
+        assertEquals(2.8 * 1.3, frames.getLast().velocity().length(), 1e-8);
+        advance(1);
+        assertEquals(100 - 2 * 12 * .45, b.hp(), 1e-6);
+    }
+
+    @Test
+    void invalidDrawsDoNotLaunchProjectiles() {
+        for (double force : new double[] {0, -.1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertFalse(g.flights.bow(a, force));
+        }
+        assertEquals(0, g.flights.size());
+        assertTrue(frames.isEmpty());
+    }
+
     @Test
     void aCloseShotIsVisibleFromReleaseEvenWhenItHitsWithinTheFirstTick() {
         assertTrue(g.flights.bow(a, 1));
         assertEquals(1, actors.size());
         assertTrue(actors.containsValue(Model.ARROW));
         assertEquals(a.eye(), frames.getFirst().pos());
-        assertEquals(a.aim().times(2.8), frames.getFirst().velocity());
+        assertEquals(a.aim().times(3.2), frames.getFirst().velocity());
         advance(1);
         assertEquals(1, fullDrawTrails);
         assertTrue(actors.isEmpty());
@@ -60,7 +144,7 @@ class ArrowDisplayTest extends Fixture {
             Frame start = frames.get(i);
             Frame next = frames.get(i + 3);
             assertSame(a, start.owner());
-            assertEquals(2.8 * 1.3, start.velocity().length(), 1e-8);
+            assertEquals(3.2 * 1.3, start.velocity().length(), 1e-8);
             assertEquals(start.key(), next.key());
             assertEquals(0, start.pos().add(start.velocity()).distance(next.pos()), 1e-8);
             assertEquals(start.velocity().times(.99).up(-.05), next.velocity());

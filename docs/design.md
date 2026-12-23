@@ -14,15 +14,15 @@ A minecart escort mode was an early idea. A round-based brawl let us test combin
 
 | First pick | Later picks | Decision |
 | --- | --- | --- |
-| S10 Second Step | P08 Meteor Landing, G08 Cloud Steps | Stay airborne to escape or fall at least two blocks to deal damage. |
-| P11 Rewinding Bowstring | P25 Fan Bow, S09 Small Fangs | Move after firing to steer the return through enemies and recover HP. |
-| G10 Homeguard | G05 Half a Block, G02 Golden Rhythm | Approach after three seconds without HP loss and offset the speed cost of longer reach. |
-| G28 Honey Boots | P19 Thorn Garden, P06 Blue Pulse | Slow a choke point while keeping it open for teammates. |
+| Second Step | Meteor Landing, Cloud Steps | Stay airborne to escape or fall at least two blocks to deal damage. |
+| Rewinding Bowstring | Fan Bow, Small Fangs | Move after firing to steer the return through enemies and recover HP. |
+| Homeguard | Half a Block, Golden Rhythm | Approach after three seconds without HP loss and offset the speed cost of longer reach. |
+| Honey Boots | Thorn Garden, Blue Pulse | Slow a choke point while keeping it open for teammates. |
 
 Everyone starts with identical gear. Each pick rolls one grade for the lobby. Individual offers come from unowned cards in that grade, so a lucky grade roll benefits everyone.
 
 - Up to three offers appear. Reroll each slot once from the unused part of the shuffled pool. Discarded cards stay out for that pick.
-- Each ID is unique. Similar effects across grades stack. All three jump cards allow seven jumps including takeoff.
+- You can take each augment once. Similar effects across grades stack. All three jump cards allow seven jumps including takeoff.
 - Two active slots keep controls manageable. Further actives leave the pool once both slots fill. Many effects trigger through ordinary actions such as swinging, sprinting or landing.
 - After 30 seconds the default timeout picks a random remaining offer. Players at capacity or without eligible cards skip that pick.
 

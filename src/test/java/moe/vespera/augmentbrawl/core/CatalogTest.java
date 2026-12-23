@@ -17,7 +17,7 @@ class CatalogTest extends Fixture {
     }
 
     void run(int length) {
-        a.l.prev = Vec.ZERO;
+        a.life.prev = Vec.ZERO;
         for (int i = 1; i <= length; i++) {
             pose(a, new Vec(0, 0, i), z, z, true, false, true);
             advance(1);
@@ -49,7 +49,7 @@ class CatalogTest extends Fixture {
     @EnumSource(Augment.class)
     void play(Augment id) {
         give(a, id);
-        a.l.prev = Vec.ZERO;
+        a.life.prev = Vec.ZERO;
         switch (id) {
             case S01 -> eq(118, a.hp());
             case S02 -> {
@@ -80,7 +80,7 @@ class CatalogTest extends Fixture {
                 eq(85, a.hp());
             }
             case S09 -> {
-                a.l.hp = 60;
+                a.life.hp = 60;
                 swing(a, b);
                 eq(60.72, a.hp());
             }
@@ -98,7 +98,7 @@ class CatalogTest extends Fixture {
                 eq(85.6, b.hp());
             }
             case S13 -> {
-                a.l.hp = 60;
+                a.life.hp = 60;
                 g.flights.snow(a);
                 advance(2);
                 swing(a, b);
@@ -155,7 +155,7 @@ class CatalogTest extends Fixture {
                 eq(1.18, a.speed(0));
             }
             case S23 -> {
-                a.l.hp = 50;
+                a.life.hp = 50;
                 hit(a, b, 100);
                 eq(59, a.hp());
             }
@@ -164,8 +164,8 @@ class CatalogTest extends Fixture {
                 eq(12, a.shield());
             }
             case S25 -> {
-                a.l.hp = 80;
-                c.l.hp = 40;
+                a.life.hp = 80;
+                c.life.hp = 40;
                 pose(c, 0, 0, 1);
                 hit(a, b, 1);
                 eq(84, a.hp());
@@ -212,7 +212,7 @@ class CatalogTest extends Fixture {
                 eq(1.85, a.critFactor());
             }
             case G04 -> {
-                a.l.hp = 70;
+                a.life.hp = 70;
                 g.combat.heal(a, a, 8, g.path(), false);
                 eq(80, a.hp());
             }
@@ -294,7 +294,7 @@ class CatalogTest extends Fixture {
                 eq(1.25, a.speed(0));
             }
             case G21 -> {
-                a.l.hp = 60;
+                a.life.hp = 60;
                 hit(a, b, 40);
                 advance(60);
                 eq(72, a.hp());
@@ -333,7 +333,7 @@ class CatalogTest extends Fixture {
                 eq(88, b.hp());
             }
             case G28 -> {
-                a.l.hp = 60;
+                a.life.hp = 60;
                 run(1);
                 pose(b, 0, 0, 0);
                 advance(2);
@@ -368,7 +368,7 @@ class CatalogTest extends Fixture {
             case P04 -> {
                 eq(1.18, a.speed(0));
                 g.combat.slow(b, a, .3, 20);
-                eq(10, a.l.slowUntil);
+                eq(10, a.life.slowUntil);
             }
             case P05 -> {
                 pose(b, 0, 0, 3.5);
@@ -377,7 +377,7 @@ class CatalogTest extends Fixture {
                 eq(4, a.reach());
             }
             case P06 -> {
-                a.l.hp = 60;
+                a.life.hp = 60;
                 hit(a, b, 10);
                 advance(20);
                 eq(62, a.hp());
@@ -408,9 +408,9 @@ class CatalogTest extends Fixture {
                 eq(81.4, b.hp());
             }
             case P12 -> {
-                a.l.hp = 60;
+                a.life.hp = 60;
                 crouch();
-                assertNotNull(a.l.wellAnchor);
+                assertNotNull(a.life.wellAnchor);
                 pose(a, 0, 0, 0);
                 advance(21);
                 eq(66, a.hp());
@@ -441,7 +441,7 @@ class CatalogTest extends Fixture {
                 eq(88, b.hp());
             }
             case P18 -> {
-                a.l.hp = 50;
+                a.life.hp = 50;
                 g.combat.heal(a, a, 20, g.path(), false);
                 eq(100, b.hp());
                 assertTrue(swing(a, b));
@@ -460,7 +460,7 @@ class CatalogTest extends Fixture {
             }
             case P21 -> {
                 for (int i = 0; i < 10; i++) {
-                    b.l.hp = 100;
+                    b.life.hp = 100;
                     swing(a, b);
                     advance(5);
                 }
@@ -508,7 +508,7 @@ class CatalogTest extends Fixture {
             case P29 -> {
                 advance(1);
                 pose(a, 4, 0, 0);
-                a.l.hp = 60;
+                a.life.hp = 60;
                 advance(60);
                 activate();
                 eq(90, a.hp());
@@ -558,7 +558,7 @@ class CatalogTest extends Fixture {
             case P33 -> {
                 pose(b, 0, 0, 11);
                 run(3);
-                assertTrue(a.l.rushUntil > g.now);
+                assertTrue(a.life.rushUntil > g.now);
                 g.flights.bow(b, 1);
                 advance(6);
                 eq(95.8, a.hp());

@@ -80,7 +80,7 @@ class ReachTest extends Fixture {
             } else {
                 assertEquals(previous + hud.duration() - tick, hud.ticks());
             }
-            m.b.l.hp = 100;
+            m.b.life.hp = 100;
             m.advance(1);
         }
         assertEquals(expected, hits);

@@ -18,7 +18,7 @@ final class Defenses {
 
     double reduce(Fighter from, Fighter e, Combat.Hit hit, double raw) {
         int now = g.now;
-        var l = e.l;
+        var life = e.life;
         double bellDamage = raw;
         if (hit.rocket() != null) {
             if (hit.type() == Combat.Type.ARROW) hit.rocket().raw = raw;
@@ -45,14 +45,14 @@ final class Defenses {
         double weakened = g.fields.weakened(from) ? 1 - t.pct(P23, "reduction") : 1;
         double amount = hit.firedFrom() == null ? raw : g.flights.screen(e, hit.firedFrom(), raw);
         if (g.rules.get(WEAKEN_FIRST) == 0) amount *= weakened;
-        if (e.ready(P27, now) && l.helmetUntil <= now && e.trigger(P27, now)) {
+        if (e.ready(P27, now) && life.helmetUntil <= now && e.trigger(P27, now)) {
             g.arena.cue(Arena.Cue.GUARD, e.pos().up(1.45));
-            l.helmetUntil = now + t.ticks(P27, "time");
-            l.helmet = 0;
+            life.helmetUntil = now + t.ticks(P27, "time");
+            life.helmet = 0;
         }
-        if (l.helmetUntil > now) {
+        if (life.helmetUntil > now) {
             double stopped = amount * t.pct(P27, "reduction");
-            l.helmet += stopped;
+            life.helmet += stopped;
             e.feedback().add(now, "안전모", stopped);
             amount -= stopped;
         }
@@ -60,16 +60,16 @@ final class Defenses {
         if (incoming.length() < .05) incoming = from.pos().minus(e.pos()).horizontal();
         boolean facing = e.aim().horizontal().dot(incoming) > 0;
         if (facing && e.trigger(G26, now)) {
-            l.shellUntil = now + t.ticks(G26, "time");
+            life.shellUntil = now + t.ticks(G26, "time");
             g.arena.cue(Arena.Cue.GUARD, e.pos().up(1).add(e.aim().times(.4)));
         }
-        if (facing && l.shellUntil > now) amount *= 1 - t.pct(G26, "reduction");
-        if (l.narrowUntil > now) amount *= 1 - t.pct(G14, "reduction");
-        if (l.wolfUntil > now) amount *= 1 - t.pct(P22, "reduction");
+        if (facing && life.shellUntil > now) amount *= 1 - t.pct(G26, "reduction");
+        if (life.narrowUntil > now) amount *= 1 - t.pct(G14, "reduction");
+        if (life.wolfUntil > now) amount *= 1 - t.pct(P22, "reduction");
         if (!e.grounded && e.has(G06)) amount = guard(e, G06, amount, "공중 방어");
         if (e.has(S07) && hit.projectile()) amount = guard(e, S07, amount, "깃털 방어");
         if (e.has(S28)) {
-            Integer last = l.repeat.put(from.id(), now);
+            Integer last = life.repeat.put(from.id(), now);
             if (last != null && now - last < t.ticks(S28, "window"))
                 amount = guard(e, S28, amount, "양털 방어");
         }
@@ -101,7 +101,7 @@ final class Defenses {
 
     void shield(Fighter source, Fighter target, Augment id, double amount, int duration) {
         if (amount <= 0 || duration <= 0 || !target.alive()) return;
-        var layers = target.l.shields;
+        var layers = target.life.shields;
         int expires = g.now + duration;
         if (id == G18) target.feedback().add(g.now, "단추 보호막", amount);
         if (id == S21) {
@@ -119,17 +119,17 @@ final class Defenses {
         if (amount <= 0) return;
         if (id == S21 || id == S24 || id == P27)
             target.feedback().add(g.now, id == S21 ? "저금통" : id == S24 ? "호두막" : "안전모 보호막", amount);
-        layers.add(new Fighter.Shield(source, id, amount, expires));
+        layers.add(new Life.Shield(source, id, amount, expires));
         layers.sort(Comparator.comparingInt(s -> s.expires));
         if (source != target && id == G13) g.arena.link(id, source.pos().up(1), target.pos().up(1));
         g.arena.cue(Arena.Cue.SHIELD, target.pos().up(.9));
     }
 
     double absorb(Fighter target, Path path, double damage) {
-        var l = target.l;
+        var life = target.life;
         double absorbed = 0;
         boolean broken = false;
-        for (var iter = l.shields.iterator(); iter.hasNext() && absorbed < damage; ) {
+        for (var iter = life.shields.iterator(); iter.hasNext() && absorbed < damage; ) {
             var s = iter.next();
             if (s.expires <= g.now) {
                 iter.remove();
@@ -137,7 +137,7 @@ final class Defenses {
             }
             double used = Math.min(damage - absorbed, s.amount);
             if (used > 0 && s.owner != target && s.owner.ally(target))
-                l.aid.put(s.owner.id(), g.now);
+                life.aid.put(s.owner.id(), g.now);
             s.amount -= used;
             absorbed += used;
             if (s.amount < .000001) {
@@ -165,19 +165,19 @@ final class Defenses {
     }
 
     void after(Fighter e, double total, boolean hadBarrier, Path path) {
-        var l = e.l;
+        var life = e.life;
         int now = g.now;
         if (e.has(P28) && total > 0) {
-            boolean empty = l.echoExpire <= now || l.saved <= 0;
-            l.saved =
+            boolean empty = life.echoExpire <= now || life.saved <= 0;
+            life.saved =
                     Math.min(
                             t.v(P28, "cap"),
-                            (l.echoExpire > now ? l.saved : 0) + total * t.pct(P28, "ratio"));
-            l.echoExpire = now + t.ticks(P28, "time");
-            if (empty && l.saved > 0) g.arena.cue(Arena.Cue.CHARGE, e.pos().up(.84));
+                            (life.echoExpire > now ? life.saved : 0) + total * t.pct(P28, "ratio"));
+            life.echoExpire = now + t.ticks(P28, "time");
+            if (empty && life.saved > 0) g.arena.cue(Arena.Cue.CHARGE, e.pos().up(.84));
         }
         if (!hadBarrier
-                && l.hp <= e.maxHealth() * t.pct(G18, "threshold")
+                && life.hp <= e.maxHealth() * t.pct(G18, "threshold")
                 && !path.contains(e, G18)
                 && e.trigger(G18, now)) shield(e, e, G18, t.v(G18, "shield"), t.ticks(G18, "time"));
         if (!path.contains(e, S24) && e.trigger(S24, now))
@@ -185,10 +185,15 @@ final class Defenses {
     }
 
     void tick(Fighter f) {
-        if (f.l.helmetUntil != 0 && f.l.helmetUntil <= g.now) {
-            f.l.helmetUntil = 0;
-            shield(f, f, P27, Math.min(f.l.helmet * .5, t.v(P27, "cap")), t.ticks(P27, "duration"));
-            f.l.helmet = 0;
+        if (f.life.helmetUntil != 0 && f.life.helmetUntil <= g.now) {
+            f.life.helmetUntil = 0;
+            shield(
+                    f,
+                    f,
+                    P27,
+                    Math.min(f.life.helmet * .5, t.v(P27, "cap")),
+                    t.ticks(P27, "duration"));
+            f.life.helmet = 0;
         }
     }
 }

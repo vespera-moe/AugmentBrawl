@@ -16,6 +16,6 @@
 
 ## Trace a feature
 
-Follow a round through [Game](../src/main/java/moe/vespera/augmentbrawl/core/Game.java), [Draft](../src/main/java/moe/vespera/augmentbrawl/core/Draft.java) and [Combat](../src/main/java/moe/vespera/augmentbrawl/core/Combat.java). For Machine Gun, look up P31’s interval in [Augment](../src/main/java/moe/vespera/augmentbrawl/core/Augment.java), follow bow ticks in [Flights](../src/main/java/moe/vespera/augmentbrawl/core/Flights.java) and check release behavior in [RangedTest](../src/test/java/moe/vespera/augmentbrawl/core/RangedTest.java).
+Follow a round through [Game](../src/main/java/moe/vespera/augmentbrawl/core/Game.java), [Draft](../src/main/java/moe/vespera/augmentbrawl/core/Draft.java) and [Combat](../src/main/java/moe/vespera/augmentbrawl/core/Combat.java). For Machine Gun, look up the firing interval in [Augment](../src/main/java/moe/vespera/augmentbrawl/core/Augment.java), follow bow ticks in [Flights](../src/main/java/moe/vespera/augmentbrawl/core/Flights.java) and check release behavior in [RangedTest](../src/test/java/moe/vespera/augmentbrawl/core/RangedTest.java).
 
 Published values describe a new installation. Check the server’s YAML and lobby settings for live values.

@@ -66,10 +66,10 @@ class FeedbackTest extends Fixture {
         give(a, S09, P06);
         hit(a, b, 10);
         assertFalse(a.feedback().recent(g.now).contains("흡혈"));
-        a.l.hp = 99.4;
+        a.life.hp = 99.4;
         hit(a, b, 20);
         assertTrue(a.feedback().recent(g.now).contains("흡혈 0.6"));
-        a.l.hp = 98;
+        a.life.hp = 98;
         advance(20);
         assertEquals("재생 1", a.feedback().recent(g.now));
         advance(18);
@@ -108,7 +108,7 @@ class FeedbackTest extends Fixture {
         g.flights.bow(b, 1);
         advance(2);
         assertTrue(a.feedback().recent(g.now).contains("깃털 방어 2.4"));
-        a.l.hp = 99;
+        a.life.hp = 99;
         g.combat.heal(a, a, 5, g.path(), false);
         assertTrue(a.feedback().recent(g.now).contains("저금통 2"));
         assertEquals(2, a.shield());
@@ -119,8 +119,8 @@ class FeedbackTest extends Fixture {
     @Test
     void steppingAndRunningGrantOnlyTheLargerSingleJump() {
         give(a, S11, S14);
-        a.l.prev = Vec.ZERO;
-        a.l.sprintRun = 10;
+        a.life.prev = Vec.ZERO;
+        a.life.sprintRun = 10;
         pose(a, Vec.ZERO.up(1), z, z, true, false, true);
         advance(1);
         g.motion.jump(a, false);
@@ -128,20 +128,20 @@ class FeedbackTest extends Fixture {
         int count = moves;
         g.motion.jump(a, false);
         assertEquals(count, moves);
-        assertEquals(0, a.l.stepUntil);
+        assertEquals(0, a.life.stepUntil);
     }
 
     @Test
     void aCancelledWellDoesNotSpendCooldownOrInstallWhenWalkingBack() {
         give(a, P12);
-        a.l.prev = a.pos();
+        a.life.prev = a.pos();
         pose(a, Vec.ZERO, z, Vec.ZERO, true, true, false);
         advance(21);
-        assertNotNull(a.l.wellAnchor);
+        assertNotNull(a.life.wellAnchor);
         assertTrue(a.feedback().ready(a, g).contains("샘"));
         pose(a, z.times(.12), z, z, true, true, false);
         advance(1);
-        assertNull(a.l.wellAnchor);
+        assertNull(a.life.wellAnchor);
         pose(a, 0, 0, 0);
         advance(1);
         assertEquals(0, bursts);
@@ -157,10 +157,10 @@ class FeedbackTest extends Fixture {
     @Test
     void theSwordThatFinishesChargingAFloodDoesNotReleaseIt() {
         give(a, P18);
-        a.l.hp = 60;
+        a.life.hp = 60;
         g.combat.heal(a, a, 18, g.path(), false);
         swing(a, b);
-        assertEquals(20, a.l.healing);
+        assertEquals(20, a.life.healing);
         assertEquals(88, b.hp());
         assertTrue(a.feedback().ready(a, g).contains("파동"));
         g.flights.armSwing(a);
@@ -168,7 +168,7 @@ class FeedbackTest extends Fixture {
         advance(8);
         swing(a, b);
         assertEquals(66, b.hp());
-        assertEquals(2, a.l.healing);
+        assertEquals(2, a.life.healing);
         assertEquals(1, events.stream().filter(e -> e.skill() == P18).count());
     }
 
@@ -184,8 +184,8 @@ class FeedbackTest extends Fixture {
         hit(a, b, 5);
         pose(c, 1, 0, 1);
         pose(d, -1, 0, 1);
-        c.l.hp = 86;
-        d.l.hp = 51;
+        c.life.hp = 86;
+        d.life.hp = 51;
         advance(2);
         assertEquals(55, d.hp());
         assertEquals(86, c.hp());

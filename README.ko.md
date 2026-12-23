@@ -8,17 +8,17 @@
 
 [최신 정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases/latest) · [플레이 가이드](docs/ko/play.md) · [증강 99종과 설정 36개](docs/ko/reference.md) · [패치 노트](docs/ko/patches.md) · [개발 문서](docs/ko/README.md)
 
-![직접 그린 실버 30종, 골드 34종, 프리즘 35종 아이콘](docs/images/augments.png)
+[![증강 목록 순서대로 배치한 실버·골드·프리즘 아이콘](docs/images/augments.png)](docs/ko/reference.md)
 
 ## 바로 시작하기
 
-1. [소스에서 빌드](#소스에서-빌드하기)한 `AugmentBrawl-2.0.4.jar` 또는 [정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)의 JAR을 준비합니다. Paper를 끄고 기존 버전을 백업한 뒤 `plugins/`에 한 버전만 남깁니다.
+1. [소스에서 빌드](#소스에서-빌드하기)한 `AugmentBrawl-2.0.5.jar` 또는 [정식 릴리즈](https://github.com/vespera-moe/AugmentBrawl/releases)의 JAR을 준비합니다. Paper를 끄고 기존 버전을 백업한 뒤 `plugins/`에 한 버전만 남깁니다.
 2. Java 21로 서버를 시작하고 로그의 `증강 난투전 준비 완료`를 확인합니다. 데이터베이스나 별도 클라이언트 모드가 필요하지 않습니다. [선택 리소스팩](docs/ko/play.md#리소스팩)을 설정하면 전용 아이콘과 쿨타임 줄을 볼 수 있습니다.
-3. 혼자라면 관리자가 `/ab practice`를 입력하고 카드를 하나 고릅니다. 전투가 시작된 뒤 `/ab give P11`로 되감는 활시위를 받아 활을 끝까지 당겨 보세요. 여럿이라면 모두 `/ab join`을 입력하고 호스트가 `/ab start`를 실행합니다.
+3. 혼자라면 관리자가 `/ab practice`를 입력하고 카드를 하나 고릅니다. 전투가 시작된 뒤 `/ab give 되감는활시위`로 **되감는 활시위**를 받아 활을 끝까지 당겨 보세요. 여럿이라면 모두 `/ab join`을 입력하고 호스트가 `/ab start`를 실행합니다.
 
 ## 한 경기의 흐름
 
-S02 돌 주먹을 들고 완충 검으로 금 간 돌담을 치거나 P32 폭죽 전문가로 직격하면 한 칸이 부서집니다. 남은 구리 기둥에 P10 골목의 왕으로 적을 밀어붙이거나, 뚫린 틈으로 다음 화살을 쏘세요. 돌담은 라운드가 끝나면 복구됩니다.
+**돌 주먹**을 고르면 완전히 충전한 검으로 금 간 돌담 한 칸을 부술 수 있습니다. **폭죽 전문가**의 폭죽을 직접 맞혀도 길이 열립니다. 뚫린 틈으로 화살을 쏘거나 **골목의 왕**으로 적을 구리 기둥에 밀어붙여 보세요. 돌담은 라운드가 끝나면 복구됩니다.
 
 기본 설정은 7라운드, 라운드당 90초이며 증강을 고를 때마다 30초가 주어집니다. 첫 라운드는 두 장, 이후에는 한 장씩 골라 최종적으로 여덟 장을 보유합니다. 매 선택마다 전원에게 같은 등급이 나오고 각자의 후보는 다릅니다. 같은 카드는 한 번만 보유할 수 있습니다.
 
@@ -43,6 +43,6 @@ python3 -m unittest discover -s deploy/tests
 python3 -m deploy.check_build
 ```
 
-플러그인은 `build/libs/`에, 전용 팩과 빌드 가능한 소스 ZIP은 `build/distributions/`에 생성됩니다. 게임 서버에서는 JAR만 실행합니다. [개발 과정과 코드 구조](docs/ko/development.md), [수치 변경 절차](docs/ko/balance.md), [릴리즈와 자동 배포](docs/ko/release.md)를 참고하세요.
+플러그인은 `build/libs/`에, 선택 리소스팩은 `build/distributions/`에 생성됩니다. 게임 서버에서는 JAR만 실행합니다. [개발 과정과 코드 구조](docs/ko/development.md), [수치 변경 절차](docs/ko/balance.md), [릴리즈와 자동 배포](docs/ko/release.md)를 참고하세요.
 
 이 프로젝트는 독립적으로 만든 미니게임입니다. 공식 Minecraft 제품이 아니며 Mojang이나 Microsoft의 승인을 받지 않았습니다.

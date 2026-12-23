@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'moe.vespera'
-version = '2.0.4'
+version = '2.0.5'
 
 repositories {
     mavenCentral()
@@ -102,34 +102,9 @@ tasks.register('resourcePack', Zip) {
     reproducibleFileOrder = true
 }
 
-
 tasks.named('processResources') {
     dependsOn tasks.named('resourcePack')
     from(tasks.named('resourcePack').flatMap { it.archiveFile }) {
         rename { 'brawl-icons.zip' }
     }
-}
-
-tasks.register('sourceBundle', Zip) {
-    group = 'distribution'
-    archiveFileName = "AugmentBrawl-Source-${version}.zip"
-    destinationDirectory = layout.buildDirectory.dir('distributions')
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
-    into('AugmentBrawl') {
-        from(projectDir) {
-            include 'src/**', 'gradle/wrapper/**', 'build.gradle', 'settings.gradle', 'gradlew.bat',
-                    'README.md', 'README.ko.md', 'docs/**', 'tools/Reference.java',
-                    'tools/reference-en.txt', '.github/workflows/*.yml',
-                    'deploy/*.py', 'deploy/tests/*.py'
-        }
-        from('.gitignore', '.gitattributes')
-        from('gradlew') {
-            filePermissions { unix('rwxr-xr-x') }
-        }
-    }
-}
-
-tasks.named('assemble') {
-    dependsOn tasks.named('sourceBundle'), tasks.named('resourcePack')
 }

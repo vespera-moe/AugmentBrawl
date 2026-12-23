@@ -281,9 +281,16 @@ class PaperTest {
         assertFalse(plugin.icons(a));
         a.performCommand("ab icons");
         assertTrue(plugin.icons(a));
+        var text =
+                net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
         var seen = new java.util.HashSet<NamespacedKey>();
         for (var id : moe.vespera.augmentbrawl.core.Augment.values()) {
             var card = Ui.card(id, plugin.tuning(), plugin.rules(), true, "");
+            assertTrue(text.serialize(card.displayName()).contains(id.title));
+            assertTrue(
+                    card.lore().stream()
+                            .map(text::serialize)
+                            .noneMatch(line -> line.matches(".*[SGP][0-9]{2}.*")));
             var expected =
                     new NamespacedKey("augmentbrawl", id.name().toLowerCase(java.util.Locale.ROOT));
             assertEquals(
@@ -332,6 +339,23 @@ class PaperTest {
         server.getScheduler().performTicks(2);
         assertEquals(Game.Phase.FIGHT, plugin.game.phase());
         return plugin;
+    }
+
+    @Test
+    void practiceSuggestionsAndCommandsUseNamesForSelfAndOtherPlayers() {
+        var b = player("Bravo");
+        var plugin = practice(b);
+        var command = plugin.getCommand("ab");
+        var names = command.tabComplete(a, "ab", new String[] {"give", "Bravo", ""});
+        assertEquals(Augment.values().length, names.size());
+        for (Augment card : Augment.values()) assertTrue(names.contains(card.commandName()));
+        assertTrue(command.tabComplete(b, "ab", new String[] {"give", "되감"}).isEmpty());
+        assertTrue(command.tabComplete(a, "ab", new String[] {"give", "되감"}).contains("되감는활시위"));
+        a.performCommand("ab give 되감는활시위");
+        a.performCommand("ab give Bravo 폭죽전문가");
+        assertTrue(plugin.live(a).has(Augment.P11));
+        assertTrue(plugin.live(b).has(Augment.P32));
+        a.performCommand("ab stop");
     }
 
     @Test
